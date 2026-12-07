@@ -1,0 +1,57 @@
+:root {
+  /* Brand Colors */
+  --color-primary: #1677d2;
+  --color-primary-hover: #125ea8;
+  --color-primary-soft: #e8f2fc;
+  --color-primary-border: #b8d8f8;
+
+  /* Surfaces & Backgrounds */
+  --color-bg: #f4f9ff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fbff;
+
+  /* Text */
+  --color-text: #172b4d;
+  --color-text-secondary: #4a5e7a;
+  --color-text-muted: #6b7c93;
+
+  /* Status & Accents */
+  --color-success: #16a34a;
+  --color-success-soft: #ecfdf5;
+  --color-success-border: #bbf7d0;
+
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Borders & Dividers */
+  --color-border: #dce6f2;
+  --color-border-strong: #c2d4ea;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(23, 43, 77, 0.05);
+  --shadow-sm: 0 2px 8px rgba(23, 43, 77, 0.06);
+  --shadow-md: 0 8px 24px rgba(23, 43, 77, 0.08);
+  --shadow-lg: 0 16px 40px rgba(22, 119, 210, 0.12);
+
+  /* Layout */
+  --container-max: 1220px;
+  --navbar-height: 74px;
+  --transition-fast: 160ms ease;
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
