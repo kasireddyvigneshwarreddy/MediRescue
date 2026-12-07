@@ -1,0 +1,502 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Calendar,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  KeyRound,
+  User,
+  XCircle,
+} from 'lucide-react';
+import { patientService } from '../services/patientService';
+import { appointmentService } from '../services/appointmentService';
+import { authService } from '../services/authService';
+import { getErrorMessage } from '../services/api';
+import { useAuth } from '../hooks/useAuth';
+import StatCard from '../components/StatCard';
+import StatusBadge from '../components/StatusBadge';
+
+export default function PatientDashboardPage() {
+  const { refreshUser } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [dashboard, setDashboard] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [profileForm, setProfileForm] = useState({
+    fullName: '',
+    phone: '',
+    dateOfBirth: '',
+    gender: '',
+    bloodGroup: '',
+    address: '',
+    city: '',
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+    allergies: '',
+    medicalNotes: '',
+  });
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await patientService.getDashboard();
+      setDashboard(data);
+      const p = data.profile;
+      setProfileForm({
+        fullName: p.full_name || '',
+        phone: p.phone || '',
+        dateOfBirth: p.date_of_birth ? String(p.date_of_birth).slice(0, 10) : '',
+        gender: p.gender || '',
+        bloodGroup: p.blood_group || '',
+        address: p.address || '',
+        city: p.city || '',
+        emergencyContactName: p.emergency_contact_name || '',
+        emergencyContactPhone: p.emergency_contact_phone || '',
+        allergies: p.allergies || '',
+        medicalNotes: p.medical_notes || '',
+      });
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to load patient dashboard.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const handleCancelAppointment = async (id) => {
+    setError('');
+    setSuccess('');
+    try {
+      await appointmentService.cancel(id, 'Cancelled from Patient Dashboard');
+      setSuccess('Appointment cancelled successfully.');
+      await loadDashboard();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to cancel appointment.'));
+    }
+  };
+
+  const handleProfileSave = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    if (profileForm.fullName.trim().length < 2) {
+      setError('Full name must be at least 2 characters.');
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      await patientService.updateProfile({
+        ...profileForm,
+        dateOfBirth: profileForm.dateOfBirth || null,
+      });
+      await refreshUser();
+      await loadDashboard();
+      setSuccess('Patient profile updated successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not update profile.'));
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (passwordForm.newPassword.length < 8 || !/[A-Za-z]/.test(passwordForm.newPassword) || !/\d/.test(passwordForm.newPassword)) {
+      setError('New password must be at least 8 characters with both letters and numbers.');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setError('New password and confirmation do not match.');
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await authService.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setSuccess('Password changed successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update password.'));
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="spinner-wrap">
+        <div className="spinner" />
+        <p>Loading your patient dashboard...</p>
+      </div>
+    );
+  }
+
+  const stats = dashboard?.stats || { total: 0, upcoming: 0, completed: 0, cancelled: 0 };
+  const appointments = (dashboard?.appointments || []).filter((a) =>
+    statusFilter ? a.status === statusFilter : true
+  );
+  const profile = dashboard?.profile;
+
+  return (
+    <div>
+      <section className="page-banner">
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <h1>Patient Dashboard</h1>
+            <p>
+              Welcome, {profile?.full_name || 'Patient'} &bull; Blood Group:{' '}
+              <strong>{profile?.blood_group || 'Not specified'}</strong>
+            </p>
+          </div>
+          <Link to="/appointments" className="btn" style={{ background: '#FFFFFF', color: '#1677D2', fontWeight: 700 }}>
+            <CalendarCheck size={16} /> Book New Appointment
+          </Link>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: '2rem' }}>
+        <div className="container">
+          {error && <div className="alert alert-error">{error}</div>}
+          {success && (
+            <div className="alert alert-success">
+              <CheckCircle2 size={18} />
+              <span>{success}</span>
+            </div>
+          )}
+
+          {/* KPI Cards */}
+          <div className="grid-4" style={{ marginBottom: '2rem' }}>
+            <StatCard icon={Calendar} label="Total Appointments" value={stats.total} tone="blue" />
+            <StatCard icon={Clock} label="Upcoming Visits" value={stats.upcoming} tone="amber" />
+            <StatCard icon={CheckCircle2} label="Completed Visits" value={stats.completed} tone="green" />
+            <StatCard icon={XCircle} label="Cancelled Visits" value={stats.cancelled} tone="red" />
+          </div>
+
+          {/* Dashboard Tabs */}
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${activeTab === 'overview' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('overview')}
+            >
+              <Calendar size={15} /> Appointment History
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${activeTab === 'profile' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('profile')}
+            >
+              <User size={15} /> Profile &amp; Medical Details
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${activeTab === 'settings' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('settings')}
+            >
+              <KeyRound size={15} /> Account Settings
+            </button>
+          </div>
+
+          {activeTab === 'overview' && (
+            <div className="card">
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.15rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Appointment History</h2>
+                  <select
+                    aria-label="Filter appointments by status"
+                    className="form-control"
+                    style={{ maxWidth: 210 }}
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                {appointments.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--color-text-secondary)' }}>
+                    No appointments match this view.
+                  </div>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Doctor</th>
+                          <th>Hospital</th>
+                          <th>Date &amp; Slot</th>
+                          <th>Reason</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {appointments.map((appt) => (
+                          <tr key={appt.id}>
+                            <td>
+                              <strong>{appt.doctor_name}</strong>
+                              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
+                                {appt.doctor_specialization}
+                              </div>
+                            </td>
+                            <td>
+                              {appt.hospital_name}
+                              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
+                                {appt.hospital_city}
+                              </div>
+                            </td>
+                            <td>
+                              <strong>{String(appt.appointment_date).slice(0, 10)}</strong>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+                                {appt.time_slot}
+                              </div>
+                            </td>
+                            <td style={{ maxWidth: 240 }}>{appt.reason}</td>
+                            <td>
+                              <StatusBadge status={appt.status} />
+                            </td>
+                            <td>
+                              {['pending', 'confirmed'].includes(appt.status) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancelAppointment(appt.id)}
+                                  className="btn btn-danger btn-sm"
+                                >
+                                  Cancel
+                                </button>
+                              ) : (
+                                <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'profile' && (
+            <div className="card">
+              <div className="card-body">
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1.2rem' }}>Edit Patient Profile</h2>
+                <form onSubmit={handleProfileSave}>
+                  <div className="grid-2" style={{ gap: '1rem' }}>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-name">Full Name</label>
+                      <input
+                        id="p-name"
+                        type="text"
+                        className="form-control"
+                        value={profileForm.fullName}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, fullName: e.target.value }))}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-phone">Phone Number</label>
+                      <input
+                        id="p-phone"
+                        type="tel"
+                        className="form-control"
+                        value={profileForm.phone}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-dob">Date of Birth</label>
+                      <input
+                        id="p-dob"
+                        type="date"
+                        className="form-control"
+                        value={profileForm.dateOfBirth}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-gender">Gender</label>
+                      <select
+                        id="p-gender"
+                        className="form-control"
+                        value={profileForm.gender}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, gender: e.target.value }))}
+                      >
+                        <option value="">Select</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-blood">Blood Group</label>
+                      <select
+                        id="p-blood"
+                        className="form-control"
+                        value={profileForm.bloodGroup}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, bloodGroup: e.target.value }))}
+                      >
+                        <option value="">Select</option>
+                        {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
+                          <option key={bg} value={bg}>
+                            {bg}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-city">City</label>
+                      <input
+                        id="p-city"
+                        type="text"
+                        className="form-control"
+                        value={profileForm.city}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, city: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-ec-name">Emergency Contact Name</label>
+                      <input
+                        id="p-ec-name"
+                        type="text"
+                        className="form-control"
+                        value={profileForm.emergencyContactName}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, emergencyContactName: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-ec-phone">Emergency Contact Phone</label>
+                      <input
+                        id="p-ec-phone"
+                        type="tel"
+                        className="form-control"
+                        value={profileForm.emergencyContactPhone}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, emergencyContactPhone: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="p-address">Address</label>
+                    <input
+                      id="p-address"
+                      type="text"
+                      className="form-control"
+                      value={profileForm.address}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
+                    />
+                  </div>
+
+                  <div className="grid-2" style={{ gap: '1rem' }}>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-allergies">Known Allergies</label>
+                      <textarea
+                        id="p-allergies"
+                        rows={2}
+                        className="form-control"
+                        value={profileForm.allergies}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, allergies: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="p-notes">Medical Notes</label>
+                      <textarea
+                        id="p-notes"
+                        rows={2}
+                        className="form-control"
+                        value={profileForm.medicalNotes}
+                        onChange={(e) => setProfileForm((p) => ({ ...p, medicalNotes: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <button type="submit" className="btn btn-primary" disabled={savingProfile}>
+                    {savingProfile ? 'Saving Changes...' : 'Save Profile'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'settings' && (
+            <div className="card" style={{ maxWidth: 520 }}>
+              <div className="card-body">
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Account Security Settings</h2>
+                <p style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', marginBottom: '1.2rem' }}>
+                  Signed in as <strong>{profile?.email}</strong> ({profile?.role}).
+                </p>
+
+                <form onSubmit={handlePasswordChange}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="pw-current">Current Password</label>
+                    <input
+                      id="pw-current"
+                      type="password"
+                      className="form-control"
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="pw-new">New Password</label>
+                    <input
+                      id="pw-new"
+                      type="password"
+                      className="form-control"
+                      placeholder="Min 8 chars with letters & numbers"
+                      value={passwordForm.newPassword}
+                      onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="pw-confirm">Confirm New Password</label>
+                    <input
+                      id="pw-confirm"
+                      type="password"
+                      className="form-control"
+                      value={passwordForm.confirmPassword}
+                      onChange={(e) => setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary" disabled={savingPassword}>
+                    {savingPassword ? 'Updating Password...' : 'Update Password'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
