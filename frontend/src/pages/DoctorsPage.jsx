@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Filter, RefreshCw, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Filter } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
 import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
+import SearchBar from '../components/SearchBar';
 
 export default function DoctorsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [doctors, setDoctors] = useState([]);
   const [specializations, setSpecializations] = useState([]);
-  const [search, setSearch] = useState('');
-  const [specialization, setSpecialization] = useState('');
-  const [availableOnly, setAvailableOnly] = useState(false);
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const [specialization, setSpecialization] = useState(() => searchParams.get('specialization') || '');
+  const [availableOnly, setAvailableOnly] = useState(() => searchParams.get('availableOnly') === 'true');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,6 +51,7 @@ export default function DoctorsPage() {
     setSearch('');
     setSpecialization('');
     setAvailableOnly(false);
+    setSearchParams({});
   };
 
   return (
@@ -65,68 +69,29 @@ export default function DoctorsPage() {
         <div className="container">
           <div className="card" style={{ marginBottom: '2rem' }}>
             <div className="card-body">
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                  gap: '1rem',
-                  alignItems: 'end',
+              <SearchBar
+                searchId="doctor-search"
+                searchLabel="Search Doctor or Hospital"
+                searchPlaceholder="Doctor name, specialty, or hospital..."
+                searchValue={search}
+                onSearchChange={setSearch}
+                selects={[
+                  {
+                    id: 'doctor-spec',
+                    label: 'Specialization',
+                    defaultOption: 'All Specializations',
+                    value: specialization,
+                    onChange: setSpecialization,
+                    options: specializations,
+                  },
+                ]}
+                checkbox={{
+                  label: 'Available Now Only',
+                  checked: availableOnly,
+                  onChange: setAvailableOnly,
                 }}
-              >
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="doctor-search">
-                    Search Doctor or Hospital
-                  </label>
-                  <div style={{ position: 'relative' }}>
-                    <Search
-                      size={16}
-                      style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }}
-                    />
-                    <input
-                      id="doctor-search"
-                      type="text"
-                      className="form-control"
-                      style={{ paddingLeft: '2.3rem' }}
-                      placeholder="Doctor name, specialty, or hospital..."
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="doctor-spec">
-                    Specialization
-                  </label>
-                  <select
-                    id="doctor-spec"
-                    className="form-control"
-                    value={specialization}
-                    onChange={(e) => setSpecialization(e.target.value)}
-                  >
-                    <option value="">All Specializations</option>
-                    {specializations.map((spec) => (
-                      <option key={spec} value={spec}>
-                        {spec}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={availableOnly}
-                      onChange={(e) => setAvailableOnly(e.target.checked)}
-                    />
-                    Available Now Only
-                  </label>
-                  <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm">
-                    <RefreshCw size={14} /> Reset
-                  </button>
-                </div>
-              </div>
+                onReset={resetFilters}
+              />
             </div>
           </div>
 

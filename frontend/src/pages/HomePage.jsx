@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Ambulance,
@@ -7,10 +7,10 @@ import {
   Building2,
   CalendarCheck,
   CheckCircle2,
+  ClipboardList,
   Clock,
   HeartPulse,
   PhoneCall,
-  Quote,
   ShieldCheck,
   Stethoscope,
   UserCheck,
@@ -19,30 +19,52 @@ import { hospitalService } from '../services/hospitalService';
 import { doctorService } from '../services/doctorService';
 import HospitalCard from '../components/HospitalCard';
 import DoctorCard from '../components/DoctorCard';
+import SearchBar from '../components/SearchBar';
+import SectionHeader from '../components/SectionHeader';
+import ServiceCard from '../components/ServiceCard';
+import TestimonialCard from '../components/TestimonialCard';
 import './HomePage.css';
 
 const SERVICES = [
   {
     icon: Building2,
     title: 'Hospital Directory',
+    badge: 'Discovery',
     description: 'Search sample multi-specialty hospitals by city, bed capacity, and clinical facilities.',
     to: '/hospitals',
   },
   {
     icon: Stethoscope,
     title: 'Specialist Doctors',
+    badge: 'Specialists',
     description: 'Explore qualified doctors across Cardiology, Pediatrics, Neurology, Orthopedics, and more.',
     to: '/doctors',
   },
   {
     icon: CalendarCheck,
     title: 'Instant Slot Booking',
+    badge: 'Scheduling',
     description: 'Select your hospital, doctor, date, and open time slot with conflict-free scheduling.',
     to: '/appointments',
   },
   {
+    icon: ClipboardList,
+    title: 'Patient Health Portal',
+    badge: 'Records',
+    description: 'Manage your blood group, emergency contacts, allergies, and full appointment history.',
+    to: '/dashboard/patient',
+  },
+  {
+    icon: Ambulance,
+    title: 'Emergency 112 Guidance',
+    badge: 'Urgent Info',
+    description: 'Direct access to India’s 112 & 108 helpline info, triage red flags, and preparation tips.',
+    to: '/emergency',
+  },
+  {
     icon: HeartPulse,
     title: 'First-Aid Education',
+    badge: 'Awareness',
     description: 'Step-by-step educational awareness guides for burns, fractures, bleeding, choking, and CPR.',
     to: '/first-aid',
   },
@@ -74,30 +96,56 @@ const WHY_CHOOSE = [
 const TESTIMONIALS = [
   {
     name: 'Ananya Verma',
-    role: 'Patient • Bengaluru (Sample Story)',
-    quote: 'Finding a cardiologist and booking an open morning slot took less than two minutes without phone queues.',
+    role: 'Patient • Bengaluru',
+    tag: 'Sample Story',
+    rating: 5,
+    quote:
+      'Finding a cardiologist and booking an open morning slot took less than two minutes without waiting on phone queues.',
   },
   {
     name: 'Rohan Kulkarni',
-    role: 'Patient • Pune (Sample Story)',
-    quote: 'Having my upcoming visits, blood group, and emergency contact details organized in one dashboard is reassuring.',
+    role: 'Patient • Pune',
+    tag: 'Sample Story',
+    rating: 5,
+    quote:
+      'Having my upcoming visits, blood group, and emergency contact details organized in one dashboard gives real peace of mind.',
   },
   {
     name: 'Dr. Priya Nair',
-    role: 'Pediatrician (Sample Story)',
-    quote: 'A structured schedule view helps our clinical team stay prepared for every outpatient consultation.',
+    role: 'Pediatrician • Hyderabad',
+    tag: 'Sample Story',
+    rating: 5,
+    quote:
+      'A structured schedule view helps our clinical team review upcoming visits and stay prepared for every outpatient consultation.',
   },
 ];
 
 export default function HomePage() {
+  const navigate = useNavigate();
+
   const [hospitals, setHospitals] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [facilities, setFacilities] = useState([]);
+  const [specializations, setSpecializations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiNotice, setApiNotice] = useState('');
 
+  // Hospital quick search state
+  const [hospSearch, setHospSearch] = useState('');
+  const [hospCity, setHospCity] = useState('');
+  const [hospFacility, setHospFacility] = useState('');
+  const [hospEmergency, setHospEmergency] = useState(false);
+
+  // Doctor quick search state
+  const [docSearch, setDocSearch] = useState('');
+  const [docSpec, setDocSpec] = useState('');
+  const [docAvailable, setDocAvailable] = useState(false);
+
   useEffect(() => {
     let active = true;
-    async function loadFeatured() {
+
+    async function loadLandingData() {
       try {
         const [hospData, docData] = await Promise.all([
           hospitalService.list(),
@@ -113,12 +161,50 @@ export default function HomePage() {
       } finally {
         if (active) setLoading(false);
       }
+
+      hospitalService
+        .getFilters()
+        .then((f) => {
+          if (!active || !f) return;
+          setCities(f.cities || []);
+          setFacilities(f.facilities || []);
+        })
+        .catch(() => {});
+
+      doctorService
+        .getSpecializations()
+        .then((specs) => {
+          if (active && Array.isArray(specs)) setSpecializations(specs);
+        })
+        .catch(() => {});
     }
-    loadFeatured();
+
+    loadLandingData();
     return () => {
       active = false;
     };
   }, []);
+
+  const handleHospitalSearchSubmit = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (hospSearch.trim()) params.set('search', hospSearch.trim());
+    if (hospCity) params.set('city', hospCity);
+    if (hospFacility) params.set('facility', hospFacility);
+    if (hospEmergency) params.set('emergencyOnly', 'true');
+    const qs = params.toString();
+    navigate(`/hospitals${qs ? `?${qs}` : ''}`);
+  };
+
+  const handleDoctorSearchSubmit = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (docSearch.trim()) params.set('search', docSearch.trim());
+    if (docSpec) params.set('specialization', docSpec);
+    if (docAvailable) params.set('availableOnly', 'true');
+    const qs = params.toString();
+    navigate(`/doctors${qs ? `?${qs}` : ''}`);
+  };
 
   return (
     <div>
@@ -131,9 +217,9 @@ export default function HomePage() {
             </span>
             <h1 className="hero-title">Your Health, Our Priority</h1>
             <p className="hero-subtitle">
-              MediRescue connects patients, specialist doctors, and trusted healthcare facilities in one
-              intuitive platform. Search hospitals, explore verified physician profiles, book conflict-free
-              appointments, and access essential emergency &amp; first-aid guidance.
+              MediRescue connects patients, specialist doctors, and healthcare facilities in one unified
+              platform. Search hospitals by facility, explore verified specialist profiles, book
+              conflict-free appointments, and access essential 112 emergency &amp; first-aid guidance.
             </p>
             <div className="hero-actions">
               <Link to="/hospitals" className="btn btn-primary btn-lg">
@@ -143,6 +229,10 @@ export default function HomePage() {
               <Link to="/appointments" className="btn btn-outline btn-lg">
                 <CalendarCheck size={18} />
                 Book Appointment
+              </Link>
+              <Link to="/emergency" className="btn btn-ghost btn-lg" style={{ color: 'var(--color-danger)' }}>
+                <PhoneCall size={18} />
+                Emergency 112
               </Link>
             </div>
             <div className="hero-metrics">
@@ -155,18 +245,119 @@ export default function HomePage() {
                 <div className="hero-metric-lbl">Conflict-Free Slot Booking</div>
               </div>
               <div>
-                <div className="hero-metric-val">3 Roles</div>
-                <div className="hero-metric-lbl">Patient, Doctor &amp; Admin Portals</div>
+                <div className="hero-metric-val">3 Portals</div>
+                <div className="hero-metric-lbl">Patient, Doctor &amp; Admin Dashboards</div>
               </div>
             </div>
           </div>
 
-          <div className="hero-visual">
-            <img
-              src="/images/hero-healthcare.svg"
-              alt="MediRescue centralized healthcare platform illustration"
-              style={{ width: '100%', height: 'auto' }}
-            />
+          <div className="hero-visual-wrap">
+            <div className="hero-visual">
+              <img
+                src="/images/hero-healthcare.svg"
+                alt="MediRescue centralized healthcare platform illustration"
+                style={{ width: '100%', height: 'auto' }}
+              />
+            </div>
+
+            <div className="hero-float-pill hero-float-top">
+              <CheckCircle2 size={18} color="#16A34A" />
+              <div>
+                <strong style={{ display: 'block', lineHeight: 1.15 }}>PostgreSQL Integrity</strong>
+                <span style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem' }}>Zero double-booked slots</span>
+              </div>
+            </div>
+
+            <div className="hero-float-pill hero-float-bottom">
+              <ShieldCheck size={18} color="#1677D2" />
+              <div>
+                <strong style={{ display: 'block', lineHeight: 1.15 }}>Verified Workflows</strong>
+                <span style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem' }}>Sample care directory</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dual Hospital & Doctor Search Hub */}
+      <section className="search-hub-section" aria-label="Quick Hospital and Doctor Search">
+        <div className="container">
+          <div className="search-hub-grid">
+            <div className="search-hub-card">
+              <h2 className="search-hub-title">
+                <Building2 size={20} color="#1677D2" />
+                Find a Hospital
+              </h2>
+              <p className="search-hub-sub">
+                Search sample hospitals by name, city, clinical facility, or 24/7 emergency availability.
+              </p>
+              <SearchBar
+                searchId="home-hospital-search"
+                searchLabel="Hospital Name or Keyword"
+                searchPlaceholder="e.g. Sunrise Care, Cardiology..."
+                searchValue={hospSearch}
+                onSearchChange={setHospSearch}
+                selects={[
+                  {
+                    id: 'home-hospital-city',
+                    label: 'City',
+                    defaultOption: 'All Cities',
+                    value: hospCity,
+                    onChange: setHospCity,
+                    options: cities,
+                  },
+                  {
+                    id: 'home-hospital-facility',
+                    label: 'Facility',
+                    defaultOption: 'All Facilities',
+                    value: hospFacility,
+                    onChange: setHospFacility,
+                    options: facilities,
+                  },
+                ]}
+                checkbox={{
+                  label: '24/7 Emergency',
+                  checked: hospEmergency,
+                  onChange: setHospEmergency,
+                }}
+                onSubmit={handleHospitalSearchSubmit}
+                submitLabel="Search Hospitals"
+              />
+            </div>
+
+            <div className="search-hub-card">
+              <h2 className="search-hub-title">
+                <Stethoscope size={20} color="#1677D2" />
+                Find a Doctor
+              </h2>
+              <p className="search-hub-sub">
+                Search specialists by name, medical department, and real-time booking availability.
+              </p>
+              <SearchBar
+                searchId="home-doctor-search"
+                searchLabel="Doctor or Hospital Name"
+                searchPlaceholder="e.g. Dr. Aarav, Pediatrics..."
+                searchValue={docSearch}
+                onSearchChange={setDocSearch}
+                selects={[
+                  {
+                    id: 'home-doctor-spec',
+                    label: 'Specialization',
+                    defaultOption: 'All Specializations',
+                    value: docSpec,
+                    onChange: setDocSpec,
+                    options: specializations,
+                  },
+                ]}
+                checkbox={{
+                  label: 'Available Only',
+                  checked: docAvailable,
+                  onChange: setDocAvailable,
+                }}
+                onSubmit={handleDoctorSearchSubmit}
+                submitLabel="Search Doctors"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -174,68 +365,34 @@ export default function HomePage() {
       {/* Healthcare Services */}
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-eyebrow">Healthcare Services</span>
-            <h2 className="section-title">Everything You Need for Organized Care</h2>
-            <p className="section-subtitle">
-              Navigate seamlessly from hospital discovery to specialist appointments and preparedness resources.
-            </p>
-          </div>
-          <div className="grid-4">
-            {SERVICES.map((srv) => {
-              const Icon = srv.icon;
-              return (
-                <Link key={srv.title} to={srv.to} className="card card-hover" style={{ color: 'inherit' }}>
-                  <div className="card-body">
-                    <div
-                      style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 12,
-                        background: 'var(--color-primary-soft)',
-                        color: 'var(--color-primary)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: '1rem',
-                      }}
-                    >
-                      <Icon size={24} />
-                    </div>
-                    <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>{srv.title}</h3>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', marginBottom: '0.85rem' }}>
-                      {srv.description}
-                    </p>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.86rem',
-                        fontWeight: 600,
-                        color: 'var(--color-primary)',
-                      }}
-                    >
-                      Explore <ArrowRight size={14} />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+          <SectionHeader
+            eyebrow="Healthcare Services"
+            title="Everything You Need for Organized Care"
+            subtitle="Navigate seamlessly from hospital discovery to specialist appointments, patient portals, and preparedness resources."
+          />
+          <div className="grid-3">
+            {SERVICES.map((srv) => (
+              <ServiceCard key={srv.title} {...srv} />
+            ))}
           </div>
         </div>
       </section>
 
       {/* Featured Hospitals */}
-      <section className="section" style={{ background: '#FFFFFF', borderTop: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)' }}>
+      <section
+        className="section"
+        style={{
+          background: '#FFFFFF',
+          borderTop: '1px solid var(--color-border)',
+          borderBottom: '1px solid var(--color-border)',
+        }}
+      >
         <div className="container">
-          <div className="section-header">
-            <span className="section-eyebrow">Featured Hospitals (Sample Directory)</span>
-            <h2 className="section-title">Explore Healthcare Facilities</h2>
-            <p className="section-subtitle">
-              Browse sample multi-specialty hospitals with facility filters, bed capacities, and affiliated doctors.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="Featured Hospitals (Sample Directory)"
+            title="Explore Healthcare Facilities"
+            subtitle="Browse sample multi-specialty hospitals with facility filters, bed capacities, and affiliated doctors."
+          />
 
           {apiNotice && <div className="alert alert-info">{apiNotice}</div>}
 
@@ -260,7 +417,7 @@ export default function HomePage() {
             </div>
           )}
 
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '2.25rem' }}>
             <Link to="/hospitals" className="btn btn-outline">
               View All Hospitals <ArrowRight size={16} />
             </Link>
@@ -271,13 +428,11 @@ export default function HomePage() {
       {/* Featured Doctors */}
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-eyebrow">Featured Specialists</span>
-            <h2 className="section-title">Consult Experienced Doctors</h2>
-            <p className="section-subtitle">
-              View qualifications, consultation fees, and open schedule windows before booking.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="Featured Specialists"
+            title="Consult Experienced Doctors"
+            subtitle="View qualifications, consultation fees, hospital affiliations, and open schedule windows before booking."
+          />
 
           {loading ? (
             <div className="spinner-wrap">
@@ -300,7 +455,7 @@ export default function HomePage() {
             </div>
           )}
 
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '2.25rem' }}>
             <Link to="/doctors" className="btn btn-outline">
               Browse All Doctors <ArrowRight size={16} />
             </Link>
@@ -323,14 +478,31 @@ export default function HomePage() {
               >
                 <Ambulance size={14} /> Emergency Guidance Notice
               </span>
-              <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)', marginBottom: '0.65rem' }}>
+              <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.5rem, 2.5vw, 2.15rem)', marginBottom: '0.65rem' }}>
                 Medical Emergency? Call India&apos;s National Helpline: 112
               </h2>
-              <p style={{ color: 'rgba(255,255,255,0.92)', marginBottom: '1.25rem', maxWidth: 640 }}>
+              <p style={{ color: 'rgba(255,255,255,0.92)', marginBottom: '1rem', maxWidth: 650 }}>
                 MediRescue provides emergency contact guidance and first-aid awareness, but it is{' '}
-                <strong>not a replacement for emergency services</strong>. In any life-threatening situation,
-                dial <strong>112</strong> (or <strong>108</strong> for state ambulance services) immediately.
+                <strong>not a replacement for emergency services</strong> and does not dispatch ambulances.
+                In any life-threatening situation, dial <strong>112</strong> (or <strong>108</strong> for
+                state ambulance services) immediately.
               </p>
+
+              <div className="emergency-steps-row">
+                <div className="emergency-step-pill">
+                  <strong>1. Stay Safe</strong>
+                  <div>Move away from traffic, fire, or electrical hazards.</div>
+                </div>
+                <div className="emergency-step-pill">
+                  <strong>2. Dial 112 / 108</strong>
+                  <div>Share exact landmarks, floor, and symptoms clearly.</div>
+                </div>
+                <div className="emergency-step-pill">
+                  <strong>3. Basic First Aid</strong>
+                  <div>Apply steady pressure or cool minor burns while waiting.</div>
+                </div>
+              </div>
+
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.8rem' }}>
                 <a
                   href="tel:112"
@@ -346,26 +518,43 @@ export default function HomePage() {
                 >
                   Emergency Guide &amp; Nearby Care
                 </Link>
+                <Link
+                  to="/first-aid"
+                  className="btn"
+                  style={{ background: 'rgba(255,255,255,0.16)', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.4)' }}
+                >
+                  First-Aid Steps
+                </Link>
               </div>
             </div>
 
             <div
               style={{
                 background: 'rgba(255,255,255,0.12)',
-                borderRadius: 16,
-                padding: '1.5rem',
-                border: '1px solid rgba(255,255,255,0.22)',
+                borderRadius: 18,
+                padding: '1.75rem 1.5rem',
+                border: '1px solid rgba(255,255,255,0.24)',
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.9 }}>
+              <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.92 }}>
                 National Emergency Number
               </div>
-              <div style={{ fontSize: '3.4rem', fontWeight: 800, fontFamily: 'var(--font-heading)', lineHeight: 1.1 }}>
+              <div style={{ fontSize: '3.6rem', fontWeight: 800, fontFamily: 'var(--font-heading)', lineHeight: 1.08 }}>
                 112
               </div>
-              <div style={{ fontSize: '0.86rem', opacity: 0.9, marginTop: '0.4rem' }}>
+              <div style={{ fontSize: '0.86rem', opacity: 0.92, marginTop: '0.4rem', marginBottom: '1rem' }}>
                 Police • Fire • Ambulance (India)
+              </div>
+              <div
+                style={{
+                  background: 'rgba(255,255,255,0.14)',
+                  borderRadius: 10,
+                  padding: '0.6rem',
+                  fontSize: '0.84rem',
+                }}
+              >
+                State Ambulance Helpline: <strong>108</strong>
               </div>
             </div>
           </div>
@@ -373,20 +562,25 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose MediRescue */}
-      <section className="section" style={{ background: '#FFFFFF', borderTop: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)' }}>
+      <section
+        className="section"
+        style={{
+          background: '#FFFFFF',
+          borderTop: '1px solid var(--color-border)',
+          borderBottom: '1px solid var(--color-border)',
+        }}
+      >
         <div className="container">
-          <div className="section-header">
-            <span className="section-eyebrow">Why Choose MediRescue</span>
-            <h2 className="section-title">Built for Clarity, Safety &amp; Speed</h2>
-            <p className="section-subtitle">
-              Engineered with modern web standards, PostgreSQL relational integrity, and patient-first UX.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="Why Choose MediRescue"
+            title="Built for Clarity, Safety & Speed"
+            subtitle="Engineered with modern web standards, PostgreSQL relational integrity, and patient-first UX."
+          />
           <div className="grid-4">
             {WHY_CHOOSE.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="card">
+                <div key={item.title} className="card card-hover">
                   <div className="card-body">
                     <div
                       style={{
@@ -418,30 +612,14 @@ export default function HomePage() {
       {/* Patient Testimonials */}
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-eyebrow">Community Feedback</span>
-            <h2 className="section-title">What Users Value About MediRescue</h2>
-            <p className="section-subtitle">
-              Illustrative user perspectives highlighting streamlined booking and emergency readiness.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="Community Feedback"
+            title="What Users Value About MediRescue"
+            subtitle="Illustrative user perspectives highlighting streamlined booking, verified specialist discovery, and emergency readiness."
+          />
           <div className="grid-3">
             {TESTIMONIALS.map((t) => (
-              <div key={t.name} className="card">
-                <div className="card-body">
-                  <Quote size={24} color="#1677D2" style={{ marginBottom: '0.75rem', opacity: 0.7 }} />
-                  <p style={{ fontSize: '0.94rem', color: 'var(--color-text-secondary)', marginBottom: '1.1rem' }}>
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <CheckCircle2 size={16} color="#16A34A" />
-                    <div>
-                      <strong style={{ fontSize: '0.92rem', display: 'block' }}>{t.name}</strong>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{t.role}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <TestimonialCard key={t.name} {...t} />
             ))}
           </div>
         </div>

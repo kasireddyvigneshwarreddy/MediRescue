@@ -1,52 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" fill="none">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="640" y2="460" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E8F2FC"/>
-      <stop offset="100%" stop-color="#D5E8FA"/>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="680" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBF4FF"/>
+      <stop offset="55%" stop-color="#DCECFD"/>
+      <stop offset="100%" stop-color="#F4F9FF"/>
     </linearGradient>
-    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#F7FBFF"/>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1677D2"/>
+      <stop offset="100%" stop-color="#0F569B"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#15803D"/>
     </linearGradient>
   </defs>
-  <rect width="640" height="460" rx="28" fill="url(#bgGrad)"/>
-  <circle cx="520" cy="90" r="110" fill="#1677D2" fill-opacity="0.08"/>
-  <circle cx="110" cy="390" r="90" fill="#16A34A" fill-opacity="0.08"/>
 
-  <!-- Hospital Building -->
-  <rect x="130" y="110" width="380" height="270" rx="20" fill="url(#cardGrad)" stroke="#B8D8F8" stroke-width="2"/>
-  <rect x="255" y="65" width="130" height="62" rx="14" fill="#1677D2"/>
-  <rect x="311" y="79" width="18" height="34" rx="4" fill="#FFFFFF"/>
-  <rect x="303" y="87" width="34" height="18" rx="4" fill="#FFFFFF"/>
+  <rect width="680" height="500" rx="28" fill="url(#heroBg)"/>
+  <circle cx="565" cy="95" r="115" fill="#1677D2" fill-opacity="0.08"/>
+  <circle cx="95" cy="415" r="95" fill="#16A34A" fill-opacity="0.08"/>
 
-  <!-- Windows Grid -->
-  <rect x="165" y="150" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="235" y="150" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="351" y="150" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="421" y="150" width="54" height="42" rx="8" fill="#E8F2FC"/>
+  <!-- Subtle Medical Grid Dots -->
+  <g fill="#1677D2" fill-opacity="0.16">
+    <circle cx="56" cy="54" r="3"/><circle cx="76" cy="54" r="3"/><circle cx="96" cy="54" r="3"/>
+    <circle cx="56" cy="74" r="3"/><circle cx="76" cy="74" r="3"/><circle cx="96" cy="74" r="3"/>
+    <circle cx="56" cy="94" r="3"/><circle cx="76" cy="94" r="3"/><circle cx="96" cy="94" r="3"/>
+  </g>
 
-  <rect x="165" y="210" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="235" y="210" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="351" y="210" width="54" height="42" rx="8" fill="#E8F2FC"/>
-  <rect x="421" y="210" width="54" height="42" rx="8" fill="#E8F2FC"/>
+  <!-- Central Modern Medical Center Card -->
+  <rect x="148" y="98" width="384" height="292" rx="22" fill="#FFFFFF" stroke="#B8D8F8" stroke-width="2"/>
+  <rect x="148" y="98" width="384" height="56" rx="22" fill="url(#blueGrad)"/>
+  <rect x="148" y="132" width="384" height="22" fill="url(#blueGrad)"/>
 
-  <!-- Entrance -->
-  <rect x="275" y="275" width="90" height="105" rx="10" fill="#1677D2" fill-opacity="0.12" stroke="#1677D2" stroke-width="2"/>
-  <line x1="320" y1="275" x2="320" y2="380" stroke="#1677D2" stroke-width="2"/>
+  <!-- Header Cross Emblem -->
+  <circle cx="186" cy="126" r="15" fill="#FFFFFF" fill-opacity="0.2"/>
+  <rect x="183.5" y="118" width="5" height="16" rx="1.5" fill="#FFFFFF"/>
+  <rect x="178" y="123.5" width="16" height="5" rx="1.5" fill="#FFFFFF"/>
+  <rect x="212" y="118" width="128" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="212" y="131" width="84" height="5" rx="2.5" fill="#BFDBFE"/>
+  <rect x="444" y="115" width="68" height="22" rx="11" fill="#16A34A"/>
+  <text x="478" y="130" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="10" font-weight="700">VERIFIED</text>
 
-  <!-- Floating Pulse Card -->
-  <rect x="42" y="215" width="188" height="92" rx="16" fill="#FFFFFF" stroke="#DCE6F2" stroke-width="2"/>
-  <circle cx="74" cy="247" r="14" fill="#ECFDF5"/>
-  <path d="M67 247 L72 252 L82 241" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="98" y="239" width="106" height="8" rx="4" fill="#172B4D" fill-opacity="0.8"/>
-  <rect x="98" y="253" width="76" height="6" rx="3" fill="#6B7C93" fill-opacity="0.5"/>
-  <path d="M62 284 H92 L101 271 L111 294 L121 276 L129 284 H206" stroke="#1677D2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Doctor Consultation Preview Inside Card -->
+  <rect x="172" y="172" width="164" height="132" rx="14" fill="#F8FBFF" stroke="#DCE6F2" stroke-width="1.5"/>
+  <circle cx="254" cy="212" r="24" fill="#1E293B"/>
+  <circle cx="254" cy="216" r="20" fill="#F1C29B"/>
+  <path d="M214 278 C214 248 232 238 254 238 C276 238 294 248 294 278 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M240 240 L254 270 L268 240 Z" fill="#1677D2"/>
+  <path d="M236 244 C236 262 246 268 254 268 C262 268 272 262 272 244" stroke="#475569" stroke-width="2.5" fill="none"/>
+  <circle cx="254" cy="272" r="4.5" fill="#1677D2"/>
+  <rect x="196" y="286" width="116" height="8" rx="4" fill="#172B4D" fill-opacity="0.78"/>
 
-  <!-- Floating Appointment Card -->
-  <rect x="425" y="240" width="178" height="92" rx="16" fill="#FFFFFF" stroke="#DCE6F2" stroke-width="2"/>
-  <circle cx="458" cy="274" r="16" fill="#E8F2FC"/>
-  <path d="M458 266 V282 M450 274 H466" stroke="#1677D2" stroke-width="2.8" stroke-linecap="round"/>
-  <rect x="484" y="264" width="94" height="9" rx="4" fill="#172B4D" fill-opacity="0.82"/>
-  <rect x="484" y="280" width="68" height="7" rx="3.5" fill="#16A34A"/>
-  <rect x="444" y="304" width="136" height="10" rx="5" fill="#E8F2FC"/>
+  <!-- Slot Picker Preview Inside Card -->
+  <rect x="352" y="172" width="156" height="132" rx="14" fill="#F8FBFF" stroke="#DCE6F2" stroke-width="1.5"/>
+  <rect x="368" y="188" width="96" height="8" rx="4" fill="#172B4D" fill-opacity="0.8"/>
+  <rect x="368" y="206" width="56" height="22" rx="6" fill="#E8F2FC" stroke="#1677D2" stroke-width="1.5"/>
+  <text x="396" y="221" text-anchor="middle" fill="#1677D2" font-family="Arial, sans-serif" font-size="10" font-weight="700">09:30</text>
+  <rect x="432" y="206" width="56" height="22" rx="6" fill="#1677D2"/>
+  <text x="460" y="221" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="10" font-weight="700">10:00</text>
+  <rect x="368" y="236" width="56" height="22" rx="6" fill="#ECFDF5" stroke="#BBF7D0"/>
+  <text x="396" y="251" text-anchor="middle" fill="#16A34A" font-family="Arial, sans-serif" font-size="10" font-weight="700">10:30</text>
+  <rect x="432" y="236" width="56" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="460" y="251" text-anchor="middle" fill="#94A3B8" font-family="Arial, sans-serif" font-size="10" font-weight="600">11:00</text>
+  <rect x="368" y="270" width="120" height="22" rx="8" fill="url(#greenGrad)"/>
+  <text x="428" y="285" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="10" font-weight="700">CONFIRM SLOT</text>
+
+  <!-- ECG Pulse Strip -->
+  <rect x="172" y="320" width="336" height="50" rx="12" fill="#EFF6FF"/>
+  <path d="M192 345 H252 L266 328 L279 362 L292 334 L303 345 H486" stroke="#1677D2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Floating Left Card: Patient Care Shield -->
+  <rect x="34" y="258" width="184" height="94" rx="16" fill="#FFFFFF" stroke="#DCE6F2" stroke-width="2"/>
+  <circle cx="68" cy="292" r="17" fill="#ECFDF5"/>
+  <path d="M60 292 L66 298 L77 286" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="94" y="288" fill="#172B4D" font-family="Arial, sans-serif" font-size="12" font-weight="700">Zero Double</text>
+  <text x="94" y="304" fill="#172B4D" font-family="Arial, sans-serif" font-size="12" font-weight="700">Booking</text>
+  <rect x="52" y="322" width="146" height="10" rx="5" fill="#E8F2FC"/>
+  <rect x="52" y="322" width="104" height="10" rx="5" fill="#1677D2"/>
+
+  <!-- Floating Right Card: 112 Emergency Guide -->
+  <rect x="462" y="320" width="184" height="96" rx="16" fill="#FFFFFF" stroke="#FECACA" stroke-width="2"/>
+  <circle cx="496" cy="355" r="18" fill="#FEF2F2"/>
+  <rect x="493" y="346" width="6" height="18" rx="2" fill="#DC2626"/>
+  <rect x="487" y="352" width="18" height="6" rx="2" fill="#DC2626"/>
+  <text x="524" y="351" fill="#991B1B" font-family="Arial, sans-serif" font-size="12" font-weight="700">Emergency 112</text>
+  <text x="524" y="367" fill="#64748B" font-family="Arial, sans-serif" font-size="10.5" font-weight="600">24/7 First-Aid Guide</text>
+  <rect x="480" y="386" width="148" height="12" rx="6" fill="#FEF2F2"/>
+  <text x="554" y="395.5" text-anchor="middle" fill="#DC2626" font-family="Arial, sans-serif" font-size="9" font-weight="700">DIRECT HELPLINE ACCESS</text>
 </svg>

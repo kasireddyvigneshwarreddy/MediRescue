@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Filter, RefreshCw, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Filter } from 'lucide-react';
 import { hospitalService } from '../services/hospitalService';
 import { getErrorMessage } from '../services/api';
 import HospitalCard from '../components/HospitalCard';
+import SearchBar from '../components/SearchBar';
 
 export default function HospitalsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hospitals, setHospitals] = useState([]);
   const [filters, setFilters] = useState({ cities: [], facilities: [] });
-  const [search, setSearch] = useState('');
-  const [city, setCity] = useState('');
-  const [facility, setFacility] = useState('');
-  const [emergencyOnly, setEmergencyOnly] = useState(false);
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const [city, setCity] = useState(() => searchParams.get('city') || '');
+  const [facility, setFacility] = useState(() => searchParams.get('facility') || '');
+  const [emergencyOnly, setEmergencyOnly] = useState(() => searchParams.get('emergencyOnly') === 'true');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -51,6 +54,7 @@ export default function HospitalsPage() {
     setCity('');
     setFacility('');
     setEmergencyOnly(false);
+    setSearchParams({});
   };
 
   return (
@@ -75,87 +79,37 @@ export default function HospitalsPage() {
 
           <div className="card" style={{ marginBottom: '2rem' }}>
             <div className="card-body">
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: '1rem',
-                  alignItems: 'end',
+              <SearchBar
+                searchId="hospital-search"
+                searchLabel="Search Hospital"
+                searchPlaceholder="Name, specialty, or city..."
+                searchValue={search}
+                onSearchChange={setSearch}
+                selects={[
+                  {
+                    id: 'hospital-city',
+                    label: 'Location (City)',
+                    defaultOption: 'All Cities',
+                    value: city,
+                    onChange: setCity,
+                    options: filters.cities,
+                  },
+                  {
+                    id: 'hospital-facility',
+                    label: 'Facility',
+                    defaultOption: 'All Facilities',
+                    value: facility,
+                    onChange: setFacility,
+                    options: filters.facilities,
+                  },
+                ]}
+                checkbox={{
+                  label: '24/7 Emergency',
+                  checked: emergencyOnly,
+                  onChange: setEmergencyOnly,
                 }}
-              >
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="hospital-search">
-                    Search Hospital
-                  </label>
-                  <div style={{ position: 'relative' }}>
-                    <Search
-                      size={16}
-                      style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }}
-                    />
-                    <input
-                      id="hospital-search"
-                      type="text"
-                      className="form-control"
-                      style={{ paddingLeft: '2.3rem' }}
-                      placeholder="Name, specialty, or city..."
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="hospital-city">
-                    Location (City)
-                  </label>
-                  <select
-                    id="hospital-city"
-                    className="form-control"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                  >
-                    <option value="">All Cities</option>
-                    {filters.cities.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="hospital-facility">
-                    Facility
-                  </label>
-                  <select
-                    id="hospital-facility"
-                    className="form-control"
-                    value={facility}
-                    onChange={(e) => setFacility(e.target.value)}
-                  >
-                    <option value="">All Facilities</option>
-                    {filters.facilities.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={emergencyOnly}
-                      onChange={(e) => setEmergencyOnly(e.target.checked)}
-                    />
-                    24/7 Emergency
-                  </label>
-                  <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm">
-                    <RefreshCw size={14} /> Reset
-                  </button>
-                </div>
-              </div>
+                onReset={resetFilters}
+              />
             </div>
           </div>
 
