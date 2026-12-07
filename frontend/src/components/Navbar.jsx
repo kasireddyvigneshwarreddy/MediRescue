@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, PhoneCall, X } from 'lucide-react';
+import { HeartPulse, LayoutDashboard, LogOut, Mail, Menu, Phone, PhoneCall, X } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../hooks/useAuth';
 import './Navbar.css';
@@ -36,6 +36,27 @@ export default function Navbar() {
 
   return (
     <header className="navbar-header">
+      <div className="navbar-topbar">
+        <div className="container navbar-topbar-inner">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <HeartPulse size={14} color="#60A5FA" />
+            Centralized Healthcare Access &amp; Appointment Network
+          </span>
+          <div className="navbar-topbar-links">
+            <a href="tel:112">
+              <PhoneCall size={13} color="#FCA5A5" />
+              Emergency Helpline (India): <strong>112</strong>
+            </a>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', opacity: 0.85 }}>
+              <Phone size={13} color="#93C5FD" /> +91-80-4000-0112
+            </span>
+            <Link to="/contact">
+              <Mail size={13} color="#93C5FD" /> Support Desk
+            </Link>
+          </div>
+        </div>
+      </div>
+
       <div className="container navbar-inner">
         <Link to="/" aria-label="MediRescue Home" onClick={() => setMobileOpen(false)}>
           <Logo />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Globe, Mail, MapPin, Phone, PhoneCall, Share2, ShieldAlert } from 'lucide-react';
+import { CalendarCheck, Globe, Mail, MapPin, Phone, PhoneCall, Share2, ShieldAlert } from 'lucide-react';
 import Logo from './Logo';
 import './Footer.css';
 
@@ -7,6 +7,29 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
+        <div className="footer-cta-bar">
+          <div>
+            <h3 style={{ color: '#FFFFFF', fontSize: '1.2rem', marginBottom: '0.25rem' }}>
+              Ready to Schedule Your Consultation?
+            </h3>
+            <p style={{ margin: 0, color: 'rgba(255,255,255,0.82)', fontSize: '0.92rem' }}>
+              Browse sample hospitals and specialist schedules, or review our first-aid awareness guide.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap' }}>
+            <Link to="/appointments" className="btn" style={{ background: '#FFFFFF', color: '#1677D2', fontWeight: 700 }}>
+              <CalendarCheck size={16} /> Book Appointment
+            </Link>
+            <Link
+              to="/emergency"
+              className="btn"
+              style={{ background: 'rgba(220,38,38,0.88)', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.2)' }}
+            >
+              <PhoneCall size={16} /> 112 Emergency Guide
+            </Link>
+          </div>
+        </div>
+
         <div className="footer-grid">
           <div>
             <Logo light />
@@ -34,7 +57,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Platform</h4>
+            <h4 className="footer-heading">Healthcare Modules</h4>
             <ul className="footer-links">
               <li><Link to="/services">Healthcare Services</Link></li>
               <li><Link to="/hospitals">Find Hospitals</Link></li>
@@ -45,7 +68,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Company & Support</h4>
+            <h4 className="footer-heading">Platform &amp; Access</h4>
             <ul className="footer-links">
               <li><Link to="/about">About MediRescue</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
@@ -56,7 +79,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Contact & Helpline</h4>
+            <h4 className="footer-heading">Contact &amp; Helpline</h4>
             <ul className="footer-links">
               <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <PhoneCall size={15} color="#FCA5A5" />
@@ -79,7 +102,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} MediRescue Healthcare Management System. Academic & Portfolio Project.</span>
+          <span>&copy; {new Date().getFullYear()} MediRescue Healthcare Management System. Academic &amp; Portfolio Project.</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
             <ShieldAlert size={14} color="#FCA5A5" />
             Not a replacement for emergency services — dial 112 in medical emergencies.
