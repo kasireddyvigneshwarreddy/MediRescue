@@ -1,0 +1,100 @@
+import { query } from '../config/db.js';
+import { ApiError } from '../utils/ApiError.js';
+import { parsePositiveInt } from '../utils/validators.js';
+import { listAllUsers, setUserActiveStatus } from '../models/userModel.js';
+import { listContactMessages as listContactRecords } from '../models/contactModel.js';
+
+export async function getAdminStats(_req, res, next) {
+  try {
+    const countsResult = await query(`
+      SELECT
+        (SELECT COUNT(*)::INTEGER FROM patients) AS total_patients,
+        (SELECT COUNT(*)::INTEGER FROM doctors) AS total_doctors,
+        (SELECT COUNT(*)::INTEGER FROM hospitals WHERE is_active = TRUE) AS total_hospitals,
+        (SELECT COUNT(*)::INTEGER FROM appointments) AS total_appointments,
+        (SELECT COUNT(*)::INTEGER FROM appointments WHERE status = 'confirmed') AS confirmed_appointments,
+        (SELECT COUNT(*)::INTEGER FROM appointments WHERE status = 'completed') AS completed_appointments,
+        (SELECT COUNT(*)::INTEGER FROM appointments WHERE status = 'cancelled') AS cancelled_appointments
+    `);
+
+    const recentAppointmentsResult = await query(`
+      SELECT a.id, a.patient_name, a.appointment_date, a.time_slot, a.status,
+             d.full_name AS doctor_name, h.name AS hospital_name
+      FROM appointments a
+      JOIN doctors d ON d.id = a.doctor_id
+      JOIN hospitals h ON h.id = a.hospital_id
+      ORDER BY a.created_at DESC
+      LIMIT 6
+    `);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        summary: countsResult.rows[0],
+        recentAppointments: recentAppointmentsResult.rows,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listUsers(req, res, next) {
+  try {
+    const { search = '', role = '' } = req.query;
+    const users = await listAllUsers({
+      search: String(search).trim(),
+      role: String(role).trim(),
+    });
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function toggleUserStatus(req, res, next) {
+  try {
+    const userId = parsePositiveInt(req.params.id);
+    if (!userId) {
+      throw new ApiError(400, 'Invalid user ID.');
+    }
+    if (userId === req.user.id) {
+      throw new ApiError(400, 'Administrators cannot deactivate their own active session.');
+    }
+
+    const { isActive } = req.body;
+    if (typeof isActive !== 'boolean') {
+      throw new ApiError(400, 'isActive boolean field is required.');
+    }
+
+    const updated = await setUserActiveStatus(userId, isActive);
+    if (!updated) {
+      throw new ApiError(404, 'User not found.');
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `User account ${isActive ? 'activated' : 'deactivated'}.`,
+      data: updated,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listContactMessages(_req, res, next) {
+  try {
+    const messages = await listContactRecords();
+    res.status(200).json({
+      success: true,
+      count: messages.length,
+      data: messages,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
