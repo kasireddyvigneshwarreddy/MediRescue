@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -10,32 +11,67 @@ import {
   Mail,
   Phone,
   Star,
+  CheckCircle,
+  XCircle,
+  Stethoscope,
 } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
 import { getErrorMessage } from '../services/api';
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+const formatTime = (time) => {
+  if (!time) return 'Not specified';
+
+  const [hours, minutes] = String(time).slice(0, 5).split(':');
+  const date = new Date();
+  date.setHours(Number(hours), Number(minutes), 0, 0);
+
+  return date.toLocaleTimeString('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
 
 export default function DoctorDetailPage() {
   const { id } = useParams();
+
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
+
     setLoading(true);
+    setError('');
+    setDoctor(null);
+
     doctorService
       .getById(id)
       .then((data) => {
         if (active) setDoctor(data);
       })
       .catch((err) => {
-        if (active) setError(getErrorMessage(err, 'Failed to load doctor details.'));
+        if (active) {
+          setError(
+            getErrorMessage(err, 'Failed to load doctor details.')
+          );
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -53,37 +89,98 @@ export default function DoctorDetailPage() {
   if (error || !doctor) {
     return (
       <div className="container section">
-        <div className="alert alert-error">{error || 'Doctor not found.'}</div>
-        <Link to="/doctors" className="btn btn-outline">
-          <ArrowLeft size={16} /> Back to Doctors
-        </Link>
+        <div className="card">
+          <div
+            className="card-body"
+            style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}
+          >
+            <Stethoscope
+              size={38}
+              color="var(--color-text-muted)"
+              style={{ marginBottom: '0.8rem' }}
+            />
+            <h2>Unable to Load Doctor Profile</h2>
+            <p style={{ color: 'var(--color-text-secondary)' }}>
+              {error || 'Doctor not found. Please check the profile and try again.'}
+            </p>
+            <Link to="/doctors" className="btn btn-outline">
+              <ArrowLeft size={16} /> Back to Doctors
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
-  const availability = Array.isArray(doctor.availability) ? doctor.availability : [];
+  const availability = Array.isArray(doctor.availability)
+    ? [...doctor.availability].sort(
+        (a, b) => Number(a.day_of_week) - Number(b.day_of_week)
+      )
+    : [];
+
+  const isAvailable = Boolean(doctor.is_available);
 
   return (
     <div>
       <section className="page-banner">
         <div className="container">
-          <Link to="/doctors" style={{ color: '#DBEAFE', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.85rem', fontSize: '0.9rem' }}>
+          <Link
+            to="/doctors"
+            style={{
+              color: '#DBEAFE',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              marginBottom: '0.85rem',
+              fontSize: '0.9rem',
+            }}
+          >
             <ArrowLeft size={16} /> Back to Doctors
           </Link>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1rem',
+            }}
+          >
             <div>
               <h1>{doctor.full_name}</h1>
               <p>
                 {doctor.specialization} &bull; {doctor.qualifications}
               </p>
             </div>
-            <Link
-              to={`/appointments?hospitalId=${doctor.hospital_id}&doctorId=${doctor.id}`}
-              className="btn"
-              style={{ background: '#FFFFFF', color: '#1677D2', fontWeight: 700 }}
-            >
-              <CalendarCheck size={16} /> Book Appointment
-            </Link>
+
+            {isAvailable ? (
+              <Link
+                to={`/appointments?hospitalId=${doctor.hospital_id}&doctorId=${doctor.id}`}
+                className="btn"
+                style={{
+                  background: '#FFFFFF',
+                  color: '#1677D2',
+                  fontWeight: 700,
+                }}
+              >
+                <CalendarCheck size={16} /> Book Appointment
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                disabled
+                style={{
+                  background: '#FFFFFF',
+                  color: '#777777',
+                  opacity: 0.7,
+                  cursor: 'not-allowed',
+                }}
+              >
+                <CalendarCheck size={16} /> Booking Unavailable
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -92,70 +189,254 @@ export default function DoctorDetailPage() {
         <div className="container grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
             <div className="card-body">
-              <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '1.25rem',
+                  alignItems: 'center',
+                  marginBottom: '1.5rem',
+                  flexWrap: 'wrap',
+                }}
+              >
                 <img
                   src={doctor.image_url || '/images/doctor-1.svg'}
                   alt={doctor.full_name}
-                  style={{ width: 112, height: 112, borderRadius: 20, border: '1px solid var(--color-border)' }}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = '/images/doctor-1.svg';
+                  }}
+                  style={{
+                    width: 112,
+                    height: 112,
+                    borderRadius: 20,
+                    border: '1px solid var(--color-border)',
+                    objectFit: 'cover',
+                  }}
                 />
+
                 <div>
-                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
-                    <span className="badge badge-blue">{doctor.specialization}</span>
-                    <span className={`badge ${doctor.is_available ? 'badge-green' : 'badge-red'}`}>
-                      {doctor.is_available ? 'Accepting Bookings' : 'Unavailable'}
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '0.45rem',
+                      flexWrap: 'wrap',
+                      marginBottom: '0.45rem',
+                    }}
+                  >
+                    <span className="badge badge-blue">
+                      {doctor.specialization}
                     </span>
+
+                    <span
+                      className={`badge ${
+                        isAvailable ? 'badge-green' : 'badge-red'
+                      }`}
+                    >
+                      {isAvailable
+                        ? 'Accepting Bookings'
+                        : 'Unavailable'}
+                    </span>
+
                     <span className="badge badge-amber">
-                      <Star size={12} fill="currentColor" /> {Number(doctor.rating || 4.7).toFixed(1)}
+                      <Star size={12} fill="currentColor" />
+                      {Number(doctor.rating || 4.7).toFixed(1)}
                     </span>
                   </div>
-                  <h2 style={{ marginBottom: '0.2rem' }}>{doctor.full_name}</h2>
-                  <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
+
+                  <h2 style={{ marginBottom: '0.2rem' }}>
+                    {doctor.full_name}
+                  </h2>
+
+                  <div
+                    style={{
+                      color: 'var(--color-text-secondary)',
+                      fontSize: '0.92rem',
+                    }}
+                  >
                     {doctor.qualifications}
                   </div>
                 </div>
               </div>
 
-              <h3 style={{ fontSize: '1.05rem', marginBottom: '0.45rem' }}>Clinical Biography</h3>
-              <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem' }}>
-                {doctor.bio || 'Experienced specialist offering outpatient consultations and patient-focused care.'}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.55rem',
+                  padding: '0.85rem',
+                  borderRadius: 'var(--radius-md)',
+                  marginBottom: '1.5rem',
+                  background: isAvailable
+                    ? 'rgba(22, 163, 74, 0.08)'
+                    : 'rgba(220, 38, 38, 0.08)',
+                  color: isAvailable
+                    ? 'var(--color-success)'
+                    : 'var(--color-danger)',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                }}
+              >
+                {isAvailable ? (
+                  <CheckCircle size={18} />
+                ) : (
+                  <XCircle size={18} />
+                )}
+
+                {isAvailable
+                  ? 'This doctor is currently accepting appointments.'
+                  : 'This doctor is currently not accepting appointments.'}
+              </div>
+
+              <h3 style={{ fontSize: '1.05rem', marginBottom: '0.45rem' }}>
+                Clinical Biography
+              </h3>
+
+              <p
+                style={{
+                  color: 'var(--color-text-secondary)',
+                  marginBottom: '1.5rem',
+                  lineHeight: 1.7,
+                }}
+              >
+                {doctor.bio ||
+                  'Experienced specialist offering outpatient consultations and patient-focused care.'}
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div style={{ padding: '0.9rem', background: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)' }}>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Experience</div>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginTop: 4 }}>
-                    <Award size={16} color="#1677D2" /> {doctor.experience_years} Years
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '1rem',
+                }}
+              >
+                <div
+                  style={{
+                    padding: '0.9rem',
+                    background: 'var(--color-surface-alt)',
+                    borderRadius: 'var(--radius-md)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.8rem',
+                      color: 'var(--color-text-muted)',
+                    }}
+                  >
+                    Experience
+                  </div>
+
+                  <strong
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      marginTop: 4,
+                    }}
+                  >
+                    <Award size={16} color="#1677D2" />
+                    {doctor.experience_years} Years
                   </strong>
                 </div>
-                <div style={{ padding: '0.9rem', background: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)' }}>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Consultation Fee</div>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginTop: 4 }}>
-                    <IndianRupee size={16} color="#16A34A" /> ₹{Number(doctor.consultation_fee || 500).toFixed(0)}
+
+                <div
+                  style={{
+                    padding: '0.9rem',
+                    background: 'var(--color-surface-alt)',
+                    borderRadius: 'var(--radius-md)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.8rem',
+                      color: 'var(--color-text-muted)',
+                    }}
+                  >
+                    Consultation Fee
+                  </div>
+
+                  <strong
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      marginTop: 4,
+                    }}
+                  >
+                    <IndianRupee size={16} color="#16A34A" />
+                    ₹{Number(doctor.consultation_fee || 500).toFixed(0)}
                   </strong>
                 </div>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1.25rem',
+            }}
+          >
             <div className="card">
               <div className="card-body">
-                <h3 style={{ fontSize: '1.15rem', marginBottom: '0.9rem' }}>Hospital Affiliation &amp; Contact</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.93rem' }}>
-                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+                <h3 style={{ fontSize: '1.15rem', marginBottom: '0.9rem' }}>
+                  Hospital Affiliation &amp; Contact
+                </h3>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.85rem',
+                    fontSize: '0.93rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '0.6rem',
+                      alignItems: 'center',
+                    }}
+                  >
                     <Building2 size={17} color="#1677D2" />
-                    <Link to={`/hospitals/${doctor.hospital_id}`} style={{ fontWeight: 600 }}>
-                      {doctor.hospital_name} ({doctor.hospital_city})
+                    <Link
+                      to={`/hospitals/${doctor.hospital_id}`}
+                      style={{ fontWeight: 600 }}
+                    >
+                      {doctor.hospital_name}
+                      {doctor.hospital_city
+                        ? ` (${doctor.hospital_city})`
+                        : ''}
                     </Link>
                   </div>
-                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', color: 'var(--color-text-secondary)' }}>
-                    <Mail size={17} color="#1677D2" />
-                    <span>{doctor.email}</span>
-                  </div>
+
+                  {doctor.email && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '0.6rem',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Mail size={17} color="#1677D2" />
+                      <a href={`mailto:${doctor.email}`}>
+                        {doctor.email}
+                      </a>
+                    </div>
+                  )}
+
                   {doctor.phone && (
-                    <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', color: 'var(--color-text-secondary)' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '0.6rem',
+                        alignItems: 'center',
+                      }}
+                    >
                       <Phone size={17} color="#1677D2" />
-                      <span>{doctor.phone}</span>
+                      <a href={`tel:${doctor.phone}`}>
+                        {doctor.phone}
+                      </a>
                     </div>
                   )}
                 </div>
@@ -164,28 +445,67 @@ export default function DoctorDetailPage() {
 
             <div className="card">
               <div className="card-body">
-                <h3 style={{ fontSize: '1.15rem', marginBottom: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Clock size={18} color="#1677D2" /> Weekly Consultation Schedule (Sample)
+                <h3
+                  style={{
+                    fontSize: '1.15rem',
+                    marginBottom: '0.9rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                  }}
+                >
+                  <Clock size={18} color="#1677D2" />
+                  Weekly Consultation Schedule
                 </h3>
+
                 {availability.length === 0 ? (
-                  <p style={{ color: 'var(--color-text-secondary)', margin: 0 }}>No weekly slots configured yet.</p>
+                  <div
+                    style={{
+                      padding: '1rem',
+                      background: 'var(--color-surface-alt)',
+                      borderRadius: 'var(--radius-md)',
+                      color: 'var(--color-text-secondary)',
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    No weekly consultation slots configured yet.
+                  </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.55rem',
+                    }}
+                  >
                     {availability.map((slot) => (
                       <div
                         key={slot.id}
                         style={{
                           display: 'flex',
                           justifyContent: 'space-between',
-                          padding: '0.55rem 0.85rem',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          flexWrap: 'wrap',
+                          padding: '0.7rem 0.85rem',
                           background: 'var(--color-surface-alt)',
                           borderRadius: 'var(--radius-sm)',
                           fontSize: '0.9rem',
                         }}
                       >
-                        <strong>{DAY_NAMES[slot.day_of_week]}</strong>
-                        <span style={{ color: 'var(--color-text-secondary)' }}>
-                          {String(slot.start_time).slice(0, 5)} – {String(slot.end_time).slice(0, 5)}
+                        <strong>
+                          {DAY_NAMES[Number(slot.day_of_week)] ||
+                            'Unknown day'}
+                        </strong>
+
+                        <span
+                          style={{
+                            color: 'var(--color-text-secondary)',
+                            fontWeight: 500,
+                          }}
+                        >
+                          {formatTime(slot.start_time)} –{' '}
+                          {formatTime(slot.end_time)}
                         </span>
                       </div>
                     ))}
