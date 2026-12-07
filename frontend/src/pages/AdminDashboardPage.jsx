@@ -1,0 +1,940 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Mail,
+  Pencil,
+  Plus,
+  Search,
+  Stethoscope,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { adminService, patientService } from '../services/patientService';
+import { hospitalService } from '../services/hospitalService';
+import { doctorService } from '../services/doctorService';
+import { appointmentService } from '../services/appointmentService';
+import { getErrorMessage } from '../services/api';
+import StatCard from '../components/StatCard';
+import StatusBadge from '../components/StatusBadge';
+import Modal from '../components/Modal';
+
+const EMPTY_HOSPITAL = {
+  name: '',
+  description: '',
+  address: '',
+  city: '',
+  state: '',
+  pincode: '',
+  phone: '',
+  emergencyPhone: '',
+  email: '',
+  facilities: '24/7 Emergency, ICU, Pharmacy',
+  bedCapacity: 100,
+  emergencyAvailable: true,
+  openingHours: '24/7 Emergency & OPD',
+};
+
+const EMPTY_DOCTOR = {
+  hospitalId: '',
+  fullName: '',
+  email: '',
+  phone: '',
+  specialization: '',
+  qualifications: '',
+  experienceYears: 5,
+  consultationFee: 600,
+  bio: '',
+  isAvailable: true,
+};
+
+export default function AdminDashboardPage() {
+  const [tab, setTab] = useState('overview');
+  const [stats, setStats] = useState(null);
+  const [recentAppointments, setRecentAppointments] = useState([]);
+  const [hospitals, setHospitals] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [patients, setPatients] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [messages, setMessages] = useState([]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [apptStatusFilter, setApptStatusFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  // Modals
+  const [hospitalModalOpen, setHospitalModalOpen] = useState(false);
+  const [editingHospitalId, setEditingHospitalId] = useState(null);
+  const [hospitalForm, setHospitalForm] = useState(EMPTY_HOSPITAL);
+
+  const [doctorModalOpen, setDoctorModalOpen] = useState(false);
+  const [editingDoctorId, setEditingDoctorId] = useState(null);
+  const [doctorForm, setDoctorForm] = useState(EMPTY_DOCTOR);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [statsData, hospData, docData, patData, apptData, msgData] = await Promise.all([
+        adminService.getStats(),
+        hospitalService.list(),
+        doctorService.list(),
+        patientService.listAll(),
+        appointmentService.listAll(),
+        adminService.listMessages(),
+      ]);
+      setStats(statsData.summary);
+      setRecentAppointments(statsData.recentAppointments || []);
+      setHospitals(hospData);
+      setDoctors(docData);
+      setPatients(patData);
+      setAppointments(apptData);
+      setMessages(msgData);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to load admin dashboard data.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  // Hospital CRUD
+  const openAddHospital = () => {
+    setEditingHospitalId(null);
+    setHospitalForm(EMPTY_HOSPITAL);
+    setHospitalModalOpen(true);
+  };
+
+  const openEditHospital = (h) => {
+    setEditingHospitalId(h.id);
+    setHospitalForm({
+      name: h.name || '',
+      description: h.description || '',
+      address: h.address || '',
+      city: h.city || '',
+      state: h.state || '',
+      pincode: h.pincode || '',
+      phone: h.phone || '',
+      emergencyPhone: h.emergency_phone || '',
+      email: h.email || '',
+      facilities: Array.isArray(h.facilities) ? h.facilities.join(', ') : '',
+      bedCapacity: h.bed_capacity ?? 100,
+      emergencyAvailable: Boolean(h.emergency_available),
+      openingHours: h.opening_hours || '24/7 Emergency & OPD',
+    });
+    setHospitalModalOpen(true);
+  };
+
+  const handleSaveHospital = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    try {
+      const payload = {
+        ...hospitalForm,
+        bedCapacity: Number(hospitalForm.bedCapacity),
+      };
+      if (editingHospitalId) {
+        await hospitalService.update(editingHospitalId, payload);
+        setSuccess('Hospital updated successfully.');
+      } else {
+        await hospitalService.create(payload);
+        setSuccess('Hospital added successfully.');
+      }
+      setHospitalModalOpen(false);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save hospital.'));
+    }
+  };
+
+  const handleDeleteHospital = async (id, name) => {
+    if (!window.confirm(`Delete hospital "${name}" and its linked schedules?`)) return;
+    setError('');
+    setSuccess('');
+    try {
+      await hospitalService.remove(id);
+      setSuccess(`Hospital "${name}" removed.`);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to delete hospital.'));
+    }
+  };
+
+  // Doctor CRUD
+  const openAddDoctor = () => {
+    setEditingDoctorId(null);
+    setDoctorForm({
+      ...EMPTY_DOCTOR,
+      hospitalId: hospitals[0]?.id ? String(hospitals[0].id) : '',
+    });
+    setDoctorModalOpen(true);
+  };
+
+  const openEditDoctor = (d) => {
+    setEditingDoctorId(d.id);
+    setDoctorForm({
+      hospitalId: String(d.hospital_id),
+      fullName: d.full_name || '',
+      email: d.email || '',
+      phone: d.phone || '',
+      specialization: d.specialization || '',
+      qualifications: d.qualifications || '',
+      experienceYears: d.experience_years ?? 5,
+      consultationFee: Number(d.consultation_fee ?? 600),
+      bio: d.bio || '',
+      isAvailable: Boolean(d.is_available),
+    });
+    setDoctorModalOpen(true);
+  };
+
+  const handleSaveDoctor = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    try {
+      const payload = {
+        ...doctorForm,
+        hospitalId: Number(doctorForm.hospitalId),
+        experienceYears: Number(doctorForm.experienceYears),
+        consultationFee: Number(doctorForm.consultationFee),
+      };
+      if (editingDoctorId) {
+        await doctorService.update(editingDoctorId, payload);
+        setSuccess('Doctor profile updated successfully.');
+      } else {
+        await doctorService.create(payload);
+        setSuccess('Doctor profile added successfully.');
+      }
+      setDoctorModalOpen(false);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save doctor profile.'));
+    }
+  };
+
+  const handleDeleteDoctor = async (id, name) => {
+    if (!window.confirm(`Delete doctor "${name}"?`)) return;
+    setError('');
+    setSuccess('');
+    try {
+      await doctorService.remove(id);
+      setSuccess(`Doctor "${name}" removed.`);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to delete doctor.'));
+    }
+  };
+
+  // Appointment & User actions
+  const handleAppointmentStatus = async (id, nextStatus) => {
+    setError('');
+    setSuccess('');
+    try {
+      await appointmentService.updateStatus(id, nextStatus);
+      setSuccess(`Appointment #${id} updated to ${nextStatus}.`);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update appointment status.'));
+    }
+  };
+
+  const handleToggleUser = async (userId, currentActive) => {
+    setError('');
+    setSuccess('');
+    try {
+      await adminService.toggleUserStatus(userId, !currentActive);
+      setSuccess(`Patient account ${!currentActive ? 'activated' : 'deactivated'}.`);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update user status.'));
+    }
+  };
+
+  const q = searchTerm.trim().toLowerCase();
+  const filteredHospitals = hospitals.filter(
+    (h) => !q || h.name.toLowerCase().includes(q) || h.city.toLowerCase().includes(q)
+  );
+  const filteredDoctors = doctors.filter(
+    (d) =>
+      !q ||
+      d.full_name.toLowerCase().includes(q) ||
+      d.specialization.toLowerCase().includes(q) ||
+      (d.hospital_name || '').toLowerCase().includes(q)
+  );
+  const filteredPatients = patients.filter(
+    (p) =>
+      !q ||
+      p.full_name.toLowerCase().includes(q) ||
+      p.email.toLowerCase().includes(q) ||
+      (p.city || '').toLowerCase().includes(q)
+  );
+  const filteredAppointments = appointments.filter((a) => {
+    const matchesStatus = !apptStatusFilter || a.status === apptStatusFilter;
+    const matchesSearch =
+      !q ||
+      a.patient_name.toLowerCase().includes(q) ||
+      (a.doctor_name || '').toLowerCase().includes(q) ||
+      (a.hospital_name || '').toLowerCase().includes(q);
+    return matchesStatus && matchesSearch;
+  });
+
+  if (loading) {
+    return (
+      <div className="spinner-wrap">
+        <div className="spinner" />
+        <p>Loading administrator console...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <section className="page-banner">
+        <div className="container">
+          <h1>Administrator Dashboard</h1>
+          <p>
+            Manage hospitals, doctors, registered patients, appointments, and platform statistics.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: '2rem' }}>
+        <div className="container">
+          {error && <div className="alert alert-error">{error}</div>}
+          {success && (
+            <div className="alert alert-success">
+              <CheckCircle2 size={18} />
+              <span>{success}</span>
+            </div>
+          )}
+
+          {/* Top Stats */}
+          <div className="grid-4" style={{ marginBottom: '2rem' }}>
+            <StatCard icon={Users} label="Total Patients" value={stats?.total_patients ?? 0} tone="blue" />
+            <StatCard icon={Stethoscope} label="Total Doctors" value={stats?.total_doctors ?? 0} tone="green" />
+            <StatCard icon={Building2} label="Total Hospitals" value={stats?.total_hospitals ?? 0} tone="blue" />
+            <StatCard
+              icon={Calendar}
+              label="Total Appointments"
+              value={stats?.total_appointments ?? 0}
+              tone="amber"
+              hint={`${stats?.confirmed_appointments ?? 0} confirmed • ${stats?.completed_appointments ?? 0} completed`}
+            />
+          </div>
+
+          {/* Navigation Tabs & Global Filter */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginBottom: '1.5rem',
+            }}
+          >
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {[
+                { key: 'overview', label: 'Overview' },
+                { key: 'hospitals', label: `Hospitals (${hospitals.length})` },
+                { key: 'doctors', label: `Doctors (${doctors.length})` },
+                { key: 'patients', label: `Patients (${patients.length})` },
+                { key: 'appointments', label: `Appointments (${appointments.length})` },
+                { key: 'messages', label: `Messages (${messages.length})` },
+              ].map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  className={`btn btn-sm ${tab === item.key ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {tab !== 'overview' && tab !== 'messages' && (
+              <div style={{ position: 'relative', minWidth: 250 }}>
+                <Search
+                  size={15}
+                  style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }}
+                />
+                <input
+                  type="text"
+                  className="form-control"
+                  style={{ paddingLeft: '2.1rem', paddingTop: '0.5rem', paddingBottom: '0.5rem' }}
+                  placeholder="Search records..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Tab: Overview */}
+          {tab === 'overview' && (
+            <div className="grid-2" style={{ alignItems: 'start' }}>
+              <div className="card">
+                <div className="card-body">
+                  <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Recent Appointments</h2>
+                  {recentAppointments.length === 0 ? (
+                    <p style={{ color: 'var(--color-text-secondary)' }}>No appointments yet.</p>
+                  ) : (
+                    <div className="table-wrap">
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {recentAppointments.map((a) => (
+                            <tr key={a.id}>
+                              <td>{a.patient_name}</td>
+                              <td>{a.doctor_name}</td>
+                              <td>{String(a.appointment_date).slice(0, 10)} {a.time_slot}</td>
+                              <td><StatusBadge status={a.status} /></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="card">
+                <div className="card-body">
+                  <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Quick Management Actions</h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <button type="button" onClick={openAddHospital} className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
+                      <Plus size={16} /> Add New Hospital Facility
+                    </button>
+                    <button type="button" onClick={openAddDoctor} className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
+                      <Plus size={16} /> Add New Specialist Doctor
+                    </button>
+                    <button type="button" onClick={() => setTab('appointments')} className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
+                      <Calendar size={16} /> Review &amp; Update Appointments
+                    </button>
+                    <button type="button" onClick={() => setTab('messages')} className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
+                      <Mail size={16} /> View Contact Inquiries ({messages.length})
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Hospitals */}
+          {tab === 'hospitals' && (
+            <div className="card">
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Manage Hospitals</h2>
+                  <button type="button" onClick={openAddHospital} className="btn btn-primary btn-sm">
+                    <Plus size={15} /> Add Hospital
+                  </button>
+                </div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>City / State</th>
+                        <th>Beds</th>
+                        <th>Emergency</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredHospitals.map((h) => (
+                        <tr key={h.id}>
+                          <td><strong>{h.name}</strong></td>
+                          <td>{h.city}, {h.state}</td>
+                          <td>{h.bed_capacity}</td>
+                          <td>
+                            <span className={`badge ${h.emergency_available ? 'badge-green' : 'badge-amber'}`}>
+                              {h.emergency_available ? '24/7 ER' : 'OPD Only'}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', gap: '0.45rem' }}>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditHospital(h)}>
+                                <Pencil size={13} /> Edit
+                              </button>
+                              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteHospital(h.id, h.name)}>
+                                <Trash2 size={13} /> Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Doctors */}
+          {tab === 'doctors' && (
+            <div className="card">
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Manage Doctors</h2>
+                  <button type="button" onClick={openAddDoctor} className="btn btn-primary btn-sm">
+                    <Plus size={15} /> Add Doctor
+                  </button>
+                </div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Hospital</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredDoctors.map((d) => (
+                        <tr key={d.id}>
+                          <td>
+                            <strong>{d.full_name}</strong>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{d.qualifications}</div>
+                          </td>
+                          <td>{d.specialization}</td>
+                          <td>{d.hospital_name}</td>
+                          <td>₹{Number(d.consultation_fee).toFixed(0)}</td>
+                          <td>
+                            <span className={`badge ${d.is_available ? 'badge-green' : 'badge-red'}`}>
+                              {d.is_available ? 'Available' : 'Unavailable'}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', gap: '0.45rem' }}>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditDoctor(d)}>
+                                <Pencil size={13} /> Edit
+                              </button>
+                              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteDoctor(d.id, d.full_name)}>
+                                <Trash2 size={13} /> Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Patients */}
+          {tab === 'patients' && (
+            <div className="card">
+              <div className="card-body">
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Registered Patients</h2>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email &amp; Phone</th>
+                        <th>City</th>
+                        <th>Blood Group</th>
+                        <th>Appointments</th>
+                        <th>Account</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredPatients.map((p) => (
+                        <tr key={p.id}>
+                          <td><strong>{p.full_name}</strong></td>
+                          <td>
+                            <div>{p.email}</div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{p.phone || '—'}</div>
+                          </td>
+                          <td>{p.city || '—'}</td>
+                          <td>{p.blood_group || '—'}</td>
+                          <td>{p.total_appointments}</td>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUser(p.user_id, p.is_active)}
+                              className={`btn btn-sm ${p.is_active ? 'btn-outline' : 'btn-success'}`}
+                            >
+                              {p.is_active ? 'Deactivate' : 'Activate'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Appointments */}
+          {tab === 'appointments' && (
+            <div className="card">
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Manage All Appointments</h2>
+                  <select
+                    aria-label="Filter appointments"
+                    className="form-control"
+                    style={{ maxWidth: 200 }}
+                    value={apptStatusFilter}
+                    onChange={(e) => setApptStatusFilter(e.target.value)}
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Doctor &amp; Hospital</th>
+                        <th>Date &amp; Slot</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredAppointments.map((a) => (
+                        <tr key={a.id}>
+                          <td>
+                            <strong>{a.patient_name}</strong>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{a.patient_phone}</div>
+                          </td>
+                          <td>
+                            <strong>{a.doctor_name}</strong>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{a.hospital_name}</div>
+                          </td>
+                          <td>{String(a.appointment_date).slice(0, 10)} at {a.time_slot}</td>
+                          <td><StatusBadge status={a.status} /></td>
+                          <td>
+                            <select
+                              aria-label={`Status for appointment ${a.id}`}
+                              className="form-control"
+                              style={{ minWidth: 135, padding: '0.38rem 0.6rem' }}
+                              value={a.status}
+                              onChange={(e) => handleAppointmentStatus(a.id, e.target.value)}
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="completed">Completed</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Contact Messages */}
+          {tab === 'messages' && (
+            <div className="card">
+              <div className="card-body">
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Contact Inquiries</h2>
+                {messages.length === 0 ? (
+                  <p style={{ color: 'var(--color-text-secondary)' }}>No contact messages recorded yet.</p>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Sender</th>
+                          <th>Subject</th>
+                          <th>Message</th>
+                          <th>Received</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {messages.map((m) => (
+                          <tr key={m.id}>
+                            <td>
+                              <strong>{m.name}</strong>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{m.email}</div>
+                            </td>
+                            <td>{m.subject}</td>
+                            <td style={{ maxWidth: 320 }}>{m.message}</td>
+                            <td>{String(m.created_at).slice(0, 10)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Add/Edit Hospital Modal */}
+      <Modal
+        isOpen={hospitalModalOpen}
+        title={editingHospitalId ? 'Edit Hospital' : 'Add New Hospital'}
+        onClose={() => setHospitalModalOpen(false)}
+      >
+        <form onSubmit={handleSaveHospital}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="h-name">Hospital Name</label>
+            <input
+              id="h-name"
+              type="text"
+              className="form-control"
+              value={hospitalForm.name}
+              onChange={(e) => setHospitalForm((p) => ({ ...p, name: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="h-desc">Description</label>
+            <textarea
+              id="h-desc"
+              rows={2}
+              className="form-control"
+              value={hospitalForm.description}
+              onChange={(e) => setHospitalForm((p) => ({ ...p, description: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="h-addr">Street Address</label>
+            <input
+              id="h-addr"
+              type="text"
+              className="form-control"
+              value={hospitalForm.address}
+              onChange={(e) => setHospitalForm((p) => ({ ...p, address: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="grid-2" style={{ gap: '0.85rem' }}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="h-city">City</label>
+              <input
+                id="h-city"
+                type="text"
+                className="form-control"
+                value={hospitalForm.city}
+                onChange={(e) => setHospitalForm((p) => ({ ...p, city: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="h-state">State</label>
+              <input
+                id="h-state"
+                type="text"
+                className="form-control"
+                value={hospitalForm.state}
+                onChange={(e) => setHospitalForm((p) => ({ ...p, state: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="h-phone">Phone</label>
+              <input
+                id="h-phone"
+                type="text"
+                className="form-control"
+                value={hospitalForm.phone}
+                onChange={(e) => setHospitalForm((p) => ({ ...p, phone: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="h-beds">Bed Capacity</label>
+              <input
+                id="h-beds"
+                type="number"
+                min="1"
+                className="form-control"
+                value={hospitalForm.bedCapacity}
+                onChange={(e) => setHospitalForm((p) => ({ ...p, bedCapacity: e.target.value }))}
+                required
+              />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="h-facilities">Facilities (comma separated)</label>
+            <input
+              id="h-facilities"
+              type="text"
+              className="form-control"
+              value={hospitalForm.facilities}
+              onChange={(e) => setHospitalForm((p) => ({ ...p, facilities: e.target.value }))}
+            />
+          </div>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1.1rem', fontWeight: 600 }}>
+            <input
+              type="checkbox"
+              checked={hospitalForm.emergencyAvailable}
+              onChange={(e) => setHospitalForm((p) => ({ ...p, emergencyAvailable: e.target.checked }))}
+            />
+            24/7 Emergency Services Available
+          </label>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setHospitalModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary">
+              {editingHospitalId ? 'Update Hospital' : 'Create Hospital'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Add/Edit Doctor Modal */}
+      <Modal
+        isOpen={doctorModalOpen}
+        title={editingDoctorId ? 'Edit Doctor Profile' : 'Add New Doctor'}
+        onClose={() => setDoctorModalOpen(false)}
+      >
+        <form onSubmit={handleSaveDoctor}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="d-hosp">Assigned Hospital</label>
+            <select
+              id="d-hosp"
+              className="form-control"
+              value={doctorForm.hospitalId}
+              onChange={(e) => setDoctorForm((p) => ({ ...p, hospitalId: e.target.value }))}
+              required
+            >
+              <option value="">Select hospital...</option>
+              {hospitals.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name} ({h.city})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid-2" style={{ gap: '0.85rem' }}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-name">Full Name</label>
+              <input
+                id="d-name"
+                type="text"
+                className="form-control"
+                value={doctorForm.fullName}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, fullName: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-email">Email</label>
+              <input
+                id="d-email"
+                type="email"
+                className="form-control"
+                value={doctorForm.email}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, email: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-spec">Specialization</label>
+              <input
+                id="d-spec"
+                type="text"
+                className="form-control"
+                placeholder="Cardiology"
+                value={doctorForm.specialization}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, specialization: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-qual">Qualifications</label>
+              <input
+                id="d-qual"
+                type="text"
+                className="form-control"
+                placeholder="MBBS, MD"
+                value={doctorForm.qualifications}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, qualifications: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-exp">Experience (Years)</label>
+              <input
+                id="d-exp"
+                type="number"
+                min="0"
+                className="form-control"
+                value={doctorForm.experienceYears}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, experienceYears: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="d-fee">Consultation Fee (INR)</label>
+              <input
+                id="d-fee"
+                type="number"
+                min="0"
+                className="form-control"
+                value={doctorForm.consultationFee}
+                onChange={(e) => setDoctorForm((p) => ({ ...p, consultationFee: e.target.value }))}
+                required
+              />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="d-bio">Short Bio</label>
+            <textarea
+              id="d-bio"
+              rows={2}
+              className="form-control"
+              value={doctorForm.bio}
+              onChange={(e) => setDoctorForm((p) => ({ ...p, bio: e.target.value }))}
+            />
+          </div>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1.1rem', fontWeight: 600 }}>
+            <input
+              type="checkbox"
+              checked={doctorForm.isAvailable}
+              onChange={(e) => setDoctorForm((p) => ({ ...p, isAvailable: e.target.checked }))}
+            />
+            Accepting New Appointments
+          </label>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setDoctorModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary">
+              {editingDoctorId ? 'Update Doctor' : 'Create Doctor'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
