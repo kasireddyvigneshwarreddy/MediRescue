@@ -26,6 +26,7 @@ api.interceptors.response.use(
       if (path !== '/login' && path !== '/register') {
         localStorage.removeItem('medirescue_token');
         localStorage.removeItem('medirescue_user');
+        window.dispatchEvent(new Event('medirescue:session-expired'));
       }
     }
     return Promise.reject(error);
