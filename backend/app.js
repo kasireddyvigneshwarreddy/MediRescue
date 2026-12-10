@@ -25,6 +25,15 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/api/health/live', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    service: 'MediRescue API',
+    status: 'alive',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     const dbInfo = await testDbConnection();
