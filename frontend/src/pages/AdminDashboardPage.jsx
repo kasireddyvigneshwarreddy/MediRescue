@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [messagePage, searchTerm, messageStatusFilter, patientPage]);
+  }, [messagePage, searchTerm, messageStatusFilter, patientPage, appointmentPage, apptStatusFilter]);
 
   useEffect(() => {
     setMessagePage(1);
