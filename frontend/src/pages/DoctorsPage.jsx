@@ -6,10 +6,14 @@ import { doctorService } from '../services/doctorService';
 import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
 import SearchBar from '../components/SearchBar';
+import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [doctors, setDoctors] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
+  const pageSize = 12;
   const [specializations, setSpecializations] = useState([]);
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const [specialization, setSpecialization] = useState(
@@ -28,21 +32,24 @@ export default function DoctorsPage() {
     setError('');
 
     try {
-      const data = await doctorService.list({
+      const response = await doctorService.listPage({
         search: search.trim(),
         specialization,
         availableOnly: availableOnly ? 'true' : 'false',
         minExperience,
         sortBy,
+        page,
+        pageSize,
       });
 
-      setDoctors(data);
+      setDoctors(response.data || []);
+      setPagination(response.pagination || null);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load doctor profiles.'));
     } finally {
       setLoading(false);
     }
-  }, [search, specialization, availableOnly, minExperience, sortBy]);
+  }, [search, specialization, availableOnly, minExperience, sortBy, page]);
 
   useEffect(() => {
     doctorService
@@ -52,6 +59,10 @@ export default function DoctorsPage() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, specialization, availableOnly, minExperience, sortBy]);
 
   useEffect(() => {
     const timer = setTimeout(loadDoctors, 250);
@@ -300,11 +311,22 @@ export default function DoctorsPage() {
               </div>
             </div>
           ) : (
-            <div className="grid-3">
-              {doctors.map((doctor) => (
-                <DoctorCard key={doctor.id} doctor={doctor} />
-              ))}
-            </div>
+            <>
+              <div className="grid-3">
+                {doctors.map((doctor) => (
+                  <DoctorCard key={doctor.id} doctor={doctor} />
+                ))}
+              </div>
+              {pagination && (
+                <Pagination
+                  page={pagination.page}
+                  pageSize={pagination.pageSize}
+                  totalItems={pagination.totalItems}
+                  onPageChange={setPage}
+                  disabled={loading}
+                />
+              )}
+            </>
           )}
         </div>
       </section>
