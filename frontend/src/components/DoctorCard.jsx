@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom';
 import EmergencyCallButton from './EmergencyCallButton';
+import MapDirectionsLink from './MapDirectionsLink';
 import {
   Building2,
   CalendarCheck,
@@ -212,6 +213,7 @@ export default function DoctorCard({ doctor }) {
             <User size={14} /> Profile
           </Link>
           <EmergencyCallButton phone={doctor.phone} label="Call" />
+          <MapDirectionsLink address={[doctor.hospital_address, doctor.hospital_city].filter(Boolean).join(', ')} label="Map" />
 
           {isAvailable ? (
             <Link

@@ -148,10 +148,7 @@ export default function DoctorDetailPage() {
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-            <h1>{doctor.full_name}</h1>
-            <ShareButton title={doctor.full_name} text={`Doctor profile for ${doctor.full_name} on MediRescue.`} />
-          </div>
+              <h1>{doctor.full_name}</h1>
               <p>
                 {doctor.specialization} &bull; {doctor.qualifications}
               </p>
