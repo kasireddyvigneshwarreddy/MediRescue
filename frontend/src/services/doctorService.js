@@ -21,8 +21,8 @@ export const doctorService = {
     const { data } = await api.get(`/doctors/${id}/slots`, { params: { date } });
     return data.data;
   },
-  async getDoctorDashboard() {
-    const { data } = await api.get('/doctors/dashboard/me');
+  async getDoctorDashboard(params = {}) {
+    const { data } = await api.get('/doctors/dashboard/me', { params });
     return data.data;
   },
   async create(payload) {

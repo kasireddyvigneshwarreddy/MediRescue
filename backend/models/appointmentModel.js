@@ -180,3 +180,41 @@ export async function findAllAppointmentsPage({ status = '', search = '', dateFr
   );
   return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
 }
+
+export async function findAppointmentsByDoctorIdPage(doctorId, { status = '', search = '', dateFrom = '', dateTo = '', limit = 20, offset = 0 } = {}) {
+  const conditions = ['a.doctor_id = $1'];
+  const params = [doctorId];
+  if (status) {
+    params.push(status);
+    conditions.push(`a.status = $${params.length}`);
+  }
+  if (dateFrom) {
+    params.push(dateFrom);
+    conditions.push(`a.appointment_date >= $${params.length}::DATE`);
+  }
+  if (dateTo) {
+    params.push(dateTo);
+    conditions.push(`a.appointment_date <= $${params.length}::DATE`);
+  }
+  if (search) {
+    params.push(`%${search}%`);
+    conditions.push(`(a.patient_name ILIKE $${params.length} OR a.patient_phone ILIKE $${params.length} OR a.reason ILIKE $${params.length})`);
+  }
+  const whereClause = `WHERE ${conditions.join(' AND ')}`;
+  const joins = `FROM appointments a
+     JOIN hospitals h ON h.id = a.hospital_id
+     JOIN patients p ON p.id = a.patient_id
+     JOIN users u ON u.id = p.user_id`;
+  const countResult = await query(`SELECT COUNT(*)::INTEGER AS total ${joins} ${whereClause}`, params);
+  const pageParams = [...params, limit, offset];
+  const result = await query(
+    `SELECT a.*, h.name AS hospital_name, h.city AS hospital_city,
+            u.email AS registered_patient_email
+     ${joins}
+     ${whereClause}
+     ORDER BY a.appointment_date DESC, a.time_slot ASC
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
+  );
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
+}
