@@ -424,22 +424,15 @@ textarea {
   }
 }
 
-/* Keyboard skip navigation */
-.skip-link {
-  position: absolute;
-  z-index: 10000;
-  top: 0.5rem;
-  left: 0.5rem;
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   padding: 0.65rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-weight: 700;
-  transform: translateY(-160%);
-  transition: transform var(--transition-fast);
-}
-.skip-link:focus {
-  transform: translateY(0);
-  outline: 3px solid var(--color-warning);
-  outline-offset: 2px;
+  background: var(--color-warning-soft);
+  border-bottom: 1px solid var(--color-warning-border);
+  color: var(--color-text);
+  font-size: 0.86rem;
+  text-align: center;
 }
