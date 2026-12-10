@@ -130,7 +130,6 @@ export default function HospitalDetailPage() {
                     <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
                       {hospital.address}, {hospital.city}, {hospital.state} {hospital.pincode || ''}
                     </div>
-                    <MapDirectionsLink address={[hospital.address, hospital.city, hospital.state, hospital.pincode].filter(Boolean).join(', ')} label="Get directions" />
                   </div>
                 </div>
 
@@ -141,6 +140,7 @@ export default function HospitalDetailPage() {
                     <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
                       {hospital.phone}
                     </div>
+                    <CopyButton value={hospital.phone} label="Copy hospital phone number" />
                   </div>
                 </div>
 
