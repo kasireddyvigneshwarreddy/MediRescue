@@ -10,6 +10,7 @@ import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import LoadingState from '../components/LoadingState';
 import useDebouncedValue from '../hooks/useDebouncedValue';
+import FilterChips from '../components/FilterChips';
 import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
