@@ -34,7 +34,13 @@ api.interceptors.response.use(
 );
 
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
-  return error?.response?.data?.message || error?.message || fallback;
+  if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
+    return 'The request timed out. Please try again.';
+  }
+  if (error?.code === 'ERR_NETWORK' || (error?.request && !error?.response)) {
+    return 'Unable to connect to MediRescue. Check your internet connection and try again.';
+  }
+  return error?.response?.data?.message || fallback;
 }
 
 export default api;
