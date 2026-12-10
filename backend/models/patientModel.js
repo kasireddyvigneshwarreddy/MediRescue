@@ -80,7 +80,7 @@ export async function updatePatientByUserId(userId, payload) {
   return findPatientByUserId(userId);
 }
 
-export async function listAllPatients({ search = '' } = {}) {
+export async function listAllPatients({ search = '', limit = 100, offset = 0 } = {}) {
   const params = [];
   let whereClause = '';
 
@@ -89,6 +89,14 @@ export async function listAllPatients({ search = '' } = {}) {
     whereClause = `WHERE u.full_name ILIKE $1 OR u.email ILIKE $1 OR COALESCE(p.city, '') ILIKE $1`;
   }
 
+  const countResult = await query(
+    `SELECT COUNT(*)::INTEGER AS total
+     FROM patients p
+     JOIN users u ON u.id = p.user_id
+     ${whereClause}`,
+    params
+  );
+  const pageParams = [...params, limit, offset];
   const result = await query(
     `SELECT p.id, p.user_id, u.full_name, u.email, u.phone, u.is_active,
             p.date_of_birth, p.gender, p.blood_group, p.city, p.created_at,
@@ -98,8 +106,9 @@ export async function listAllPatients({ search = '' } = {}) {
      LEFT JOIN appointments a ON a.patient_id = p.id
      ${whereClause}
      GROUP BY p.id, u.id
-     ORDER BY p.created_at DESC`,
-    params
+     ORDER BY p.created_at DESC
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
   );
-  return result.rows;
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
 }
