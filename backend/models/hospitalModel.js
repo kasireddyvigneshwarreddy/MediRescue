@@ -1,7 +1,7 @@
 import { query } from '../config/db.js';
 import { slugify } from '../utils/validators.js';
 
-export async function findHospitals({ search = '', city = '', facility = '', emergencyOnly = false } = {}) {
+export async function findHospitals({ search = '', city = '', facility = '', emergencyOnly = false, minBeds = 0, sortBy = 'rating' } = {}) {
   const conditions = ['h.is_active = TRUE'];
   const params = [];
 
@@ -20,6 +20,16 @@ export async function findHospitals({ search = '', city = '', facility = '', eme
   if (emergencyOnly) {
     conditions.push('h.emergency_available = TRUE');
   }
+  if (minBeds > 0) {
+    params.push(minBeds);
+    conditions.push(`h.bed_capacity >= ${params.length}`);
+  }
+  const sortOptions = {
+    rating: 'h.rating DESC, h.name ASC',
+    name: 'h.name ASC',
+    beds: 'h.bed_capacity DESC, h.rating DESC',
+  };
+  const orderBy = sortOptions[sortBy] || sortOptions.rating;
 
   const result = await query(
     `SELECT h.*, COUNT(d.id)::INTEGER AS doctor_count
@@ -27,7 +37,7 @@ export async function findHospitals({ search = '', city = '', facility = '', eme
      LEFT JOIN doctors d ON d.hospital_id = h.id
      WHERE ${conditions.join(' AND ')}
      GROUP BY h.id
-     ORDER BY h.rating DESC, h.name ASC`,
+     ORDER BY ${orderBy}`,
     params
   );
   return result.rows;
