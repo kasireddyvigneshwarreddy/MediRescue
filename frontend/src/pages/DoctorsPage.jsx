@@ -9,6 +9,7 @@ import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import LoadingState from '../components/LoadingState';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
@@ -19,6 +20,7 @@ export default function DoctorsPage() {
   const pageSize = 12;
   const [specializations, setSpecializations] = useState([]);
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [specialization, setSpecialization] = useState(
     () => searchParams.get('specialization') || ''
   );
@@ -36,7 +38,7 @@ export default function DoctorsPage() {
 
     try {
       const response = await doctorService.listPage({
-        search: search.trim(),
+        search: debouncedSearch.trim(),
         specialization,
         availableOnly: availableOnly ? 'true' : 'false',
         minExperience,
@@ -52,7 +54,7 @@ export default function DoctorsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, specialization, availableOnly, minExperience, sortBy, page]);
+  }, [debouncedSearch, specialization, availableOnly, minExperience, sortBy, page]);
 
   useEffect(() => {
     doctorService
@@ -68,8 +70,7 @@ export default function DoctorsPage() {
   }, [search, specialization, availableOnly, minExperience, sortBy]);
 
   useEffect(() => {
-    const timer = setTimeout(loadDoctors, 250);
-    return () => clearTimeout(timer);
+    loadDoctors();
   }, [loadDoctors]);
 
   const activeFilters = [
