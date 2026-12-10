@@ -51,6 +51,19 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key !== null && !['medirescue_token', 'medirescue_user'].includes(event.key)) return;
+      const nextToken = localStorage.getItem('medirescue_token');
+      setToken(nextToken);
+      setUser(readStoredUser());
+      if (!nextToken) setLoading(false);
+      else setLoading(true);
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  useEffect(() => {
     if (token) {
       refreshUser();
     } else {
