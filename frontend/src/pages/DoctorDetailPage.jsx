@@ -422,6 +422,7 @@ export default function DoctorDetailPage() {
                       <a href={`mailto:${doctor.email}`}>
                         {doctor.email}
                       </a>
+                      <CopyButton value={doctor.email} label="Copy doctor email address" />
                     </div>
                   )}
 
@@ -437,6 +438,7 @@ export default function DoctorDetailPage() {
                       <a href={`tel:${doctor.phone}`}>
                         {doctor.phone}
                       </a>
+                      <CopyButton value={doctor.phone} label="Copy doctor phone number" />
                     </div>
                   )}
                 </div>
