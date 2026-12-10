@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { validateAppointmentStatusNotes } from '../utils/appointmentNotes.js';
 import { validateAppointmentListFilters } from '../utils/appointmentFilters.js';
 import { buildSlotsFromWindows } from '../utils/slotGenerator.js';
 import {
@@ -204,11 +205,10 @@ export async function cancelAppointment(req, res, next) {
       throw new ApiError(400, 'Appointment is already cancelled.');
     }
 
-    const updated = await updateAppointmentStatusRecord(
-      appointmentId,
-      'cancelled',
-      req.body?.notes || 'Cancelled by user'
-    );
+    const notes = req.body?.notes ?? 'Cancelled by user';
+    const notesError = validateAppointmentStatusNotes(notes);
+    if (notesError) throw new ApiError(400, notesError);
+    const updated = await updateAppointmentStatusRecord(appointmentId, 'cancelled', notes.trim());
 
     res.status(200).json({
       success: true,
@@ -227,10 +227,12 @@ export async function updateAppointmentStatus(req, res, next) {
       throw new ApiError(400, 'Invalid appointment ID.');
     }
 
-    const { status, notes } = req.body;
+    const { status, notes = null } = req.body;
     if (!ALLOWED_STATUSES.includes(status)) {
       throw new ApiError(400, `Status must be one of: ${ALLOWED_STATUSES.join(', ')}.`);
     }
+    const notesError = validateAppointmentStatusNotes(notes);
+    if (notesError) throw new ApiError(400, notesError);
 
     const existing = await findAppointmentById(appointmentId);
     if (!existing) {
