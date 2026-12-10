@@ -1,5 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
-import { isValidEmail, isValidIsoDate, parsePositiveInt } from '../utils/validators.js';
+import { getDoctorProfileValidationError, isValidEmail, isValidIsoDate, parsePositiveInt } from '../utils/validators.js';
 import { buildSlotsFromWindows } from '../utils/slotGenerator.js';
 import {
   createDoctor as createDoctorRecord,
@@ -115,6 +115,8 @@ export async function getDoctorAvailableSlots(req, res, next) {
 
 export async function createDoctor(req, res, next) {
   try {
+    const validationError = getDoctorProfileValidationError(req.body);
+    if (validationError) throw new ApiError(400, validationError);
     const {
       hospitalId,
       fullName,
@@ -163,6 +165,8 @@ export async function updateDoctor(req, res, next) {
     if (!doctorId) {
       throw new ApiError(400, 'Invalid doctor ID.');
     }
+    const validationError = getDoctorProfileValidationError(req.body, { partial: true });
+    if (validationError) throw new ApiError(400, validationError);
 
     const updated = await updateDoctorRecord(doctorId, req.body);
     if (!updated) {

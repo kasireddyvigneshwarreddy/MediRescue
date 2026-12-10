@@ -94,3 +94,28 @@ export function getPatientProfileValidationError(payload = {}) {
   }
   return null;
 }
+
+export function getDoctorProfileValidationError(payload = {}, { partial = false } = {}) {
+  const required = ['hospitalId', 'fullName', 'email', 'specialization', 'qualifications'];
+  if (!partial) {
+    for (const field of required) {
+      if (payload[field] == null || String(payload[field]).trim() === '') return `${field} is required.`;
+    }
+  }
+  if (payload.hospitalId !== undefined && !parsePositiveInt(payload.hospitalId)) return 'Please select a valid hospital.';
+  if (payload.fullName !== undefined && (String(payload.fullName).trim().length < 2 || String(payload.fullName).trim().length > 120)) return 'Doctor name must contain between 2 and 120 characters.';
+  if (payload.email !== undefined && !isValidEmail(payload.email)) return 'Please enter a valid doctor email address.';
+  if (payload.phone && !isValidPhone(payload.phone)) return 'Please enter a valid doctor phone number.';
+  if (payload.specialization !== undefined && (String(payload.specialization).trim().length < 2 || String(payload.specialization).trim().length > 100)) return 'Specialization must contain between 2 and 100 characters.';
+  if (payload.qualifications !== undefined && (String(payload.qualifications).trim().length < 2 || String(payload.qualifications).trim().length > 200)) return 'Qualifications must contain between 2 and 200 characters.';
+  if (payload.experienceYears !== undefined) {
+    const years = Number(payload.experienceYears);
+    if (!Number.isInteger(years) || years < 0 || years > 70) return 'Experience must be a whole number between 0 and 70 years.';
+  }
+  if (payload.consultationFee !== undefined) {
+    const fee = Number(payload.consultationFee);
+    if (!Number.isFinite(fee) || fee < 0 || fee > 100000) return 'Consultation fee must be between 0 and 100000.';
+  }
+  if (payload.bio !== undefined && String(payload.bio).length > 3000) return 'Doctor bio must be 3000 characters or fewer.';
+  return null;
+}
