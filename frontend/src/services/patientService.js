@@ -32,6 +32,10 @@ export const adminService = {
     const { data } = await api.get('/admin/users', { params });
     return data.data;
   },
+  async listUsersPage(params = {}) {
+    const { data } = await api.get('/admin/users', { params });
+    return data;
+  },
   async toggleUserStatus(id, isActive) {
     const { data } = await api.patch(`/admin/users/${id}/status`, { isActive });
     return data.data;

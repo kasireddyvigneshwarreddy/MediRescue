@@ -65,6 +65,9 @@ export default function AdminDashboardPage() {
   const [appointmentPage, setAppointmentPage] = useState(1);
   const [appointmentPagination, setAppointmentPagination] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [userPage, setUserPage] = useState(1);
+  const [userPagination, setUserPagination] = useState(null);
   const [messagePage, setMessagePage] = useState(1);
   const [messagePagination, setMessagePagination] = useState(null);
 
@@ -92,13 +95,14 @@ export default function AdminDashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const [statsData, hospData, docData, patData, apptData, msgData] = await Promise.all([
+      const [statsData, hospData, docData, patData, apptData, msgData, userData] = await Promise.all([
         adminService.getStats(),
         hospitalService.list(),
         doctorService.list(),
         patientService.listAllPage({ page: patientPage, pageSize: 20, search: searchTerm.trim() }),
         appointmentService.listAllPage({ page: appointmentPage, pageSize: 20, search: searchTerm.trim(), status: apptStatusFilter }),
         adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter }),
+        adminService.listUsersPage({ page: userPage, pageSize: 20, search: searchTerm.trim() }),
       ]);
       setStats(statsData.summary);
       setRecentAppointments(statsData.recentAppointments || []);
@@ -110,16 +114,19 @@ export default function AdminDashboardPage() {
       setAppointmentPagination(apptData.pagination || null);
       setMessages(msgData.data || []);
       setMessagePagination(msgData.pagination || null);
+      setUsers(userData.data || []);
+      setUserPagination(userData.pagination || null);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load admin dashboard data.'));
     } finally {
       setLoading(false);
     }
-  }, [messagePage, searchTerm, messageStatusFilter, patientPage, appointmentPage, apptStatusFilter]);
+  }, [messagePage, searchTerm, messageStatusFilter, patientPage, appointmentPage, apptStatusFilter, userPage]);
 
   useEffect(() => {
     setMessagePage(1);
     setPatientPage(1);
+    setUserPage(1);
   }, [searchTerm, messageStatusFilter]);
 
   useEffect(() => {
@@ -347,6 +354,7 @@ export default function AdminDashboardPage() {
       p.email.toLowerCase().includes(q) ||
       (p.city || '').toLowerCase().includes(q)
   );
+  const filteredUsers = users.filter((u) => !q || u.full_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
   const filteredMessages = messages.filter((m) => {
     const matchesStatus = !messageStatusFilter || m.status === messageStatusFilter;
     const matchesSearch = !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q) || m.message.toLowerCase().includes(q);
@@ -425,6 +433,7 @@ export default function AdminDashboardPage() {
                 { key: 'patients', label: `Patients (${patients.length})` },
                 { key: 'appointments', label: `Appointments (${appointments.length})` },
                 { key: 'messages', label: `Messages (${messages.length})` },
+                { key: 'users', label: `Users (${users.length})` },
               ].map((item) => (
                 <button
                   key={item.key}
@@ -672,6 +681,47 @@ export default function AdminDashboardPage() {
                     onPageChange={setPatientPage}
                     disabled={loading}
                   />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Users */}
+          {tab === 'users' && (
+            <div className="card">
+              <div className="card-body">
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Platform User Accounts</h2>
+                {filteredUsers.length === 0 ? (
+                  <p style={{ color: 'var(--color-text-secondary)' }}>No user accounts match this search.</p>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th><th>Status</th><th>Action</th></tr>
+                      </thead>
+                      <tbody>
+                        {filteredUsers.map((user) => (
+                          <tr key={user.id}>
+                            <td><strong>{user.full_name}</strong></td>
+                            <td>{user.email}</td>
+                            <td><span className="badge badge-blue">{user.role}</span></td>
+                            <td>{String(user.created_at || '').slice(0, 10) || '—'}</td>
+                            <td><StatusBadge status={user.is_active ? 'active' : 'inactive'} /></td>
+                            <td>
+                              <button type="button" className={`btn btn-sm ${user.is_active ? 'btn-outline' : 'btn-success'}`}
+                                onClick={() => handleToggleUser(user.id, user.is_active)}>
+                                {user.is_active ? 'Deactivate' : 'Activate'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {userPagination && (
+                  <Pagination page={userPagination.page} pageSize={userPagination.pageSize}
+                    totalItems={userPagination.totalItems} onPageChange={setUserPage} disabled={loading} />
                 )}
               </div>
             </div>
