@@ -70,6 +70,7 @@ export default function AdminDashboardPage() {
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
   const [userPage, setUserPage] = useState(1);
+  const [userRoleFilter, setUserRoleFilter] = useState('');
   const [userPagination, setUserPagination] = useState(null);
   const [messagePage, setMessagePage] = useState(1);
   const [messagePagination, setMessagePagination] = useState(null);
@@ -109,7 +110,7 @@ export default function AdminDashboardPage() {
         patientService.listAllPage({ page: patientPage, pageSize: 20, search: searchTerm.trim() }),
         appointmentService.listAllPage({ page: appointmentPage, pageSize: 20, search: searchTerm.trim(), status: apptStatusFilter }),
         adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter, dateFrom: messageDateFrom, dateTo: messageDateTo }),
-        adminService.listUsersPage({ page: userPage, pageSize: 20, search: searchTerm.trim() }),
+        adminService.listUsersPage({ page: userPage, pageSize: 20, search: searchTerm.trim(), role: userRoleFilter }),
       ]);
       setStats(statsData.summary);
       setRecentAppointments(statsData.recentAppointments || []);
@@ -128,7 +129,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [messagePage, searchTerm, messageStatusFilter, messageDateFrom, messageDateTo, patientPage, appointmentPage, apptStatusFilter, userPage]);
+  }, [messagePage, searchTerm, messageStatusFilter, messageDateFrom, messageDateTo, patientPage, appointmentPage, apptStatusFilter, userPage, userRoleFilter]);
 
   useEffect(() => {
     setMessagePage(1);
@@ -139,6 +140,10 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     setAppointmentPage(1);
   }, [searchTerm, apptStatusFilter]);
+
+  useEffect(() => {
+    setUserPage(1);
+  }, [userRoleFilter]);
 
   useEffect(() => {
     loadAll();
@@ -723,7 +728,15 @@ export default function AdminDashboardPage() {
           {tab === 'users' && (
             <div className="card">
               <div className="card-body">
-                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Platform User Accounts</h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Platform User Accounts</h2>
+                  <select className="form-control" style={{ maxWidth: 190 }} aria-label="Filter users by role" value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
+                    <option value="">All roles</option>
+                    <option value="patient">Patients</option>
+                    <option value="doctor">Doctors</option>
+                    <option value="admin">Administrators</option>
+                  </select>
+                </div>
                 {filteredUsers.length === 0 ? (
                   <p style={{ color: 'var(--color-text-secondary)' }}>No user accounts match this search.</p>
                 ) : (
