@@ -21,6 +21,7 @@ import { downloadCsv } from '../utils/csv';
 import { getLocalIsoDate } from '../utils/date';
 import Pagination from '../components/Pagination';
 import EmergencyCallButton from '../components/EmergencyCallButton';
+import { getProfileCompletion } from '../utils/profileCompletion';
 import LoadingState from '../components/LoadingState';
 
 export default function PatientDashboardPage() {
@@ -191,6 +192,7 @@ export default function PatientDashboardPage() {
     return matchesStatus && matchesStart && matchesEnd;
   });
   const profile = dashboard?.profile;
+  const profileCompletion = getProfileCompletion(profile || {});
 
   return (
     <div>
@@ -252,6 +254,33 @@ export default function PatientDashboardPage() {
                   {profile?.emergency_contact_name || profile?.emergency_contact_phone ? 'Edit contact' : 'Add contact'}
                 </button>
               </div>
+            </div>
+          </section>
+
+          <section className="card" style={{ marginBottom: '1.5rem' }} aria-label="Profile completion">
+            <div className="card-body">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '0.65rem' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.05rem', marginBottom: '0.2rem' }}>Profile completeness</h2>
+                  <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem', margin: 0 }}>
+                    {profileCompletion.completed} of {profileCompletion.total} important details added
+                  </p>
+                </div>
+                <strong style={{ color: 'var(--color-primary)', fontSize: '1.25rem' }}>{profileCompletion.percentage}%</strong>
+              </div>
+              <div role="progressbar" aria-label="Profile completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion.percentage}
+                style={{ height: 9, borderRadius: 99, background: 'var(--color-surface-alt)', overflow: 'hidden' }}>
+                <div style={{ width: `${profileCompletion.percentage}%`, height: '100%', borderRadius: 99, background: 'var(--color-primary)', transition: 'width 180ms ease' }} />
+              </div>
+              {profileCompletion.missingFields.length > 0 && (
+                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', margin: '0.65rem 0 0' }}>
+                  Still needed: {profileCompletion.missingFields.slice(0, 3).join(', ')}
+                  {profileCompletion.missingFields.length > 3 ? ' and more' : ''}
+                </p>
+              )}
+              <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: '0.75rem' }} onClick={() => setActiveTab('profile')}>
+                Complete profile
+              </button>
             </div>
           </section>
 
