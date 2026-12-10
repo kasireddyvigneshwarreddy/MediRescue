@@ -20,6 +20,7 @@ import StatusBadge from '../components/StatusBadge';
 import { downloadCsv } from '../utils/csv';
 import { getLocalIsoDate } from '../utils/date';
 import Pagination from '../components/Pagination';
+import LoadingState from '../components/LoadingState';
 
 export default function PatientDashboardPage() {
   const { refreshUser } = useAuth();
@@ -176,10 +177,7 @@ export default function PatientDashboardPage() {
 
   if (loading) {
     return (
-      <div className="spinner-wrap">
-        <div className="spinner" />
-        <p>Loading your patient dashboard...</p>
-      </div>
+      <LoadingState message="Loading your patient dashboard..." />
     );
   }
 

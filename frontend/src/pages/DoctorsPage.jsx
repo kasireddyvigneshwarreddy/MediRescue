@@ -8,6 +8,7 @@ import DoctorCard from '../components/DoctorCard';
 import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import LoadingState from '../components/LoadingState';
 import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
@@ -277,10 +278,7 @@ export default function DoctorsPage() {
           </div>
 
           {loading ? (
-            <div className="spinner-wrap">
-              <div className="spinner" />
-              <p>Loading doctor profiles...</p>
-            </div>
+            <LoadingState message="Loading doctor profiles..." />
           ) : error ? (
             <ErrorState message={error} onRetry={loadDoctors} />
           ) : doctors.length === 0 ? (
