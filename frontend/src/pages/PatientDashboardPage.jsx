@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Calendar,
   CalendarCheck,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   KeyRound,
@@ -90,6 +91,23 @@ export default function PatientDashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  const handleDownloadCalendar = async (appointmentId) => {
+    setError('');
+    try {
+      const blob = await appointmentService.getCalendar(appointmentId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `medirescue-appointment-${appointmentId}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to download the appointment calendar file.'));
+    }
+  };
 
   const handleCancelAppointment = async (id) => {
     setError('');
@@ -310,17 +328,18 @@ export default function PatientDashboardPage() {
                               <StatusBadge status={appt.status} />
                             </td>
                             <td>
-                              {['pending', 'confirmed'].includes(appt.status) ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCancelAppointment(appt.id)}
-                                  className="btn btn-danger btn-sm"
-                                >
-                                  Cancel
+                              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                                <button type="button" className="btn btn-outline btn-sm"
+                                  onClick={() => handleDownloadCalendar(appt.id)}
+                                  aria-label={`Add appointment ${appt.id} to calendar`}>
+                                  <CalendarPlus size={14} /> Calendar
                                 </button>
-                              ) : (
-                                <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>—</span>
-                              )}
+                                {['pending', 'confirmed'].includes(appt.status) && (
+                                  <button type="button" onClick={() => handleCancelAppointment(appt.id)} className="btn btn-danger btn-sm">
+                                    Cancel
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}

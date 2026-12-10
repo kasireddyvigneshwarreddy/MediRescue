@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { createAppointmentCalendarEvent } from '../utils/appointmentCalendar.js';
 import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { validateAppointmentStatusNotes } from '../utils/appointmentNotes.js';
 import { validateAppointmentListFilters } from '../utils/appointmentFilters.js';
@@ -288,6 +289,32 @@ export async function listAllAppointments(req, res, next) {
         totalItems: result.total,
       }),
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function downloadAppointmentCalendar(req, res, next) {
+  try {
+    const appointmentId = parsePositiveInt(req.params.id);
+    if (!appointmentId) throw new ApiError(400, 'Invalid appointment ID.');
+
+    const appointment = await findAppointmentById(appointmentId);
+    if (!appointment) throw new ApiError(404, 'Appointment not found.');
+
+    const isOwner = appointment.patient_user_id === req.user.id;
+    const isDoctor = appointment.doctor_user_id === req.user.id;
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isDoctor && !isAdmin) {
+      throw new ApiError(403, 'You do not have permission to export this appointment.');
+    }
+
+    const calendar = createAppointmentCalendarEvent(appointment);
+    res
+      .status(200)
+      .type('text/calendar')
+      .set('Content-Disposition', `attachment; filename="medirescue-appointment-${appointmentId}.ics"`)
+      .send(calendar);
   } catch (err) {
     next(err);
   }
