@@ -24,26 +24,37 @@ export default function ContactPage() {
     setError('');
     setSuccess('');
 
-    if (form.name.trim().length < 2) {
-      setError('Please enter your full name.');
+    if (form.name.trim().length < 2 || form.name.trim().length > 120) {
+      setError('Please enter a name between 2 and 120 characters.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError('Please enter a valid email address.');
+    if (form.email.trim().length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) {
+      setError('Please enter a valid email address (maximum 254 characters).');
       return;
     }
-    if (form.subject.trim().length < 3) {
-      setError('Please enter a subject.');
+    if (form.phone.trim() && !/^[+\\d][\\d\\s-]{7,20}$/.test(form.phone.trim())) {
+      setError('Please enter a valid phone number or leave the field empty.');
       return;
     }
-    if (form.message.trim().length < 10) {
-      setError('Please write a message of at least 10 characters.');
+    if (form.subject.trim().length < 3 || form.subject.trim().length > 120) {
+      setError('Please enter a subject between 3 and 120 characters.');
+      return;
+    }
+    if (form.message.trim().length < 10 || form.message.trim().length > 2000) {
+      setError('Please write a message between 10 and 2000 characters.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const response = await contactService.submit(form);
+      const response = await contactService.submit({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      });
       setSuccess(response.message || 'Your message has been submitted.');
       setForm({ name: '', email: '', phone: '', subject: '', message: '' });
     } catch (err) {
@@ -112,9 +123,9 @@ export default function ContactPage() {
             <div className="card-body">
               <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Send Us a Message</h2>
 
-              {error && <div className="alert alert-error">{error}</div>}
+              {error && <div className="alert alert-error" role="alert">{error}</div>}
               {success && (
-                <div className="alert alert-success">
+                <div className="alert alert-success" role="status">
                   <CheckCircle2 size={18} />
                   <span>{success}</span>
                 </div>
@@ -123,69 +134,35 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} noValidate>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-name">Full Name</label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    className="form-control"
-                    placeholder="Enter your name"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                  />
+                  <input id="contact-name" name="name" type="text" className="form-control"
+                    placeholder="Enter your name" value={form.name} onChange={handleChange}
+                    maxLength={120} autoComplete="name" required />
                 </div>
                 <div className="grid-2" style={{ gap: '0.9rem' }}>
                   <div className="form-group">
                     <label className="form-label" htmlFor="contact-email">Email Address</label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      className="form-control"
-                      placeholder="you@example.com"
-                      value={form.email}
-                      onChange={handleChange}
-                      required
-                    />
+                    <input id="contact-email" name="email" type="email" className="form-control"
+                      placeholder="you@example.com" value={form.email} onChange={handleChange}
+                      maxLength={254} autoComplete="email" required />
                   </div>
                   <div className="form-group">
                     <label className="form-label" htmlFor="contact-phone">Phone (Optional)</label>
-                    <input
-                      id="contact-phone"
-                      name="phone"
-                      type="tel"
-                      className="form-control"
-                      placeholder="+91-9800000000"
-                      value={form.phone}
-                      onChange={handleChange}
-                    />
+                    <input id="contact-phone" name="phone" type="tel" className="form-control"
+                      placeholder="+91-9800000000" value={form.phone} onChange={handleChange}
+                      maxLength={21} autoComplete="tel" />
                   </div>
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-subject">Subject</label>
-                  <input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
-                    className="form-control"
-                    placeholder="How can we help?"
-                    value={form.subject}
-                    onChange={handleChange}
-                    required
-                  />
+                  <input id="contact-subject" name="subject" type="text" className="form-control"
+                    placeholder="How can we help?" value={form.subject} onChange={handleChange}
+                    maxLength={120} required />
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-message">Message</label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={4}
-                    className="form-control"
-                    placeholder="Write your question or feedback..."
-                    value={form.message}
-                    onChange={handleChange}
-                    required
-                  />
+                  <textarea id="contact-message" name="message" rows={4} className="form-control"
+                    placeholder="Write your question or feedback..." value={form.message}
+                    onChange={handleChange} maxLength={2000} required />
                 </div>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
                   <Send size={16} />
