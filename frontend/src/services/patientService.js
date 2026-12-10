@@ -17,6 +17,10 @@ export const patientService = {
     const { data } = await api.get('/patients', { params });
     return data.data;
   },
+  async listAllPage(params = {}) {
+    const { data } = await api.get('/patients', { params });
+    return data;
+  },
 };
 
 export const adminService = {

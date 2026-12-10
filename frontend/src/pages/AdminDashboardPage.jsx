@@ -59,6 +59,8 @@ export default function AdminDashboardPage() {
   const [hospitals, setHospitals] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [patients, setPatients] = useState([]);
+  const [patientPage, setPatientPage] = useState(1);
+  const [patientPagination, setPatientPagination] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [messages, setMessages] = useState([]);
   const [messagePage, setMessagePage] = useState(1);
@@ -92,7 +94,7 @@ export default function AdminDashboardPage() {
         adminService.getStats(),
         hospitalService.list(),
         doctorService.list(),
-        patientService.listAll(),
+        patientService.listAllPage({ page: patientPage, pageSize: 20, search: searchTerm.trim() }),
         appointmentService.listAll(),
         adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter }),
       ]);
@@ -100,7 +102,8 @@ export default function AdminDashboardPage() {
       setRecentAppointments(statsData.recentAppointments || []);
       setHospitals(hospData);
       setDoctors(docData);
-      setPatients(patData);
+      setPatients(patData.data || []);
+      setPatientPagination(patData.pagination || null);
       setAppointments(apptData);
       setMessages(msgData.data || []);
       setMessagePagination(msgData.pagination || null);
@@ -109,10 +112,11 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [messagePage, searchTerm, messageStatusFilter]);
+  }, [messagePage, searchTerm, messageStatusFilter, patientPage]);
 
   useEffect(() => {
     setMessagePage(1);
+    setPatientPage(1);
   }, [searchTerm, messageStatusFilter]);
 
   useEffect(() => {
@@ -653,6 +657,15 @@ export default function AdminDashboardPage() {
                     </tbody>
                   </table>
                 </div>
+                {patientPagination && (
+                  <Pagination
+                    page={patientPagination.page}
+                    pageSize={patientPagination.pageSize}
+                    totalItems={patientPagination.totalItems}
+                    onPageChange={setPatientPage}
+                    disabled={loading}
+                  />
+                )}
               </div>
             </div>
           )}
