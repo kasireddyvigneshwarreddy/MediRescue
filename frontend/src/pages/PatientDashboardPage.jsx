@@ -23,7 +23,7 @@ import Pagination from '../components/Pagination';
 import EmergencyCallButton from '../components/EmergencyCallButton';
 import { getProfileCompletion } from '../utils/profileCompletion';
 import LoadingState from '../components/LoadingState';
-import DateRangePresets from '../components/DateRangePresets';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function PatientDashboardPage() {
   const { refreshUser } = useAuth();
@@ -37,6 +37,8 @@ export default function PatientDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [appointmentToCancel, setAppointmentToCancel] = useState(null);
+  const [cancellingAppointment, setCancellingAppointment] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     fullName: '',
@@ -113,15 +115,20 @@ export default function PatientDashboardPage() {
     }
   };
 
-  const handleCancelAppointment = async (id) => {
+  const handleCancelAppointment = async () => {
+    if (!appointmentToCancel) return;
     setError('');
     setSuccess('');
+    setCancellingAppointment(true);
     try {
-      await appointmentService.cancel(id, 'Cancelled from Patient Dashboard');
+      await appointmentService.cancel(appointmentToCancel, 'Cancelled from Patient Dashboard');
       setSuccess('Appointment cancelled successfully.');
+      setAppointmentToCancel(null);
       await loadDashboard();
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to cancel appointment.'));
+    } finally {
+      setCancellingAppointment(false);
     }
   };
 
@@ -392,7 +399,7 @@ export default function PatientDashboardPage() {
                                   <CalendarPlus size={14} /> Calendar
                                 </button>
                                 {['pending', 'confirmed'].includes(appt.status) && (
-                                  <button type="button" onClick={() => handleCancelAppointment(appt.id)} className="btn btn-danger btn-sm">
+                                  <button type="button" onClick={() => setAppointmentToCancel(appt.id)} className="btn btn-danger btn-sm">
                                     Cancel
                                   </button>
                                 )}
@@ -610,6 +617,16 @@ export default function PatientDashboardPage() {
           )}
         </div>
       </section>
+      <ConfirmDialog
+        open={Boolean(appointmentToCancel)}
+        title="Cancel this appointment?"
+        description="This will release the selected appointment slot. You can book another available time later."
+        confirmLabel="Cancel appointment"
+        cancelLabel="Keep appointment"
+        loading={cancellingAppointment}
+        onConfirm={handleCancelAppointment}
+        onCancel={() => setAppointmentToCancel(null)}
+      />
     </div>
   );
 }
