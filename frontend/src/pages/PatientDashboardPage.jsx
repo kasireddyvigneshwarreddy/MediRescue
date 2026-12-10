@@ -23,6 +23,7 @@ import Pagination from '../components/Pagination';
 import EmergencyCallButton from '../components/EmergencyCallButton';
 import { getProfileCompletion } from '../utils/profileCompletion';
 import LoadingState from '../components/LoadingState';
+import DateRangePresets from '../components/DateRangePresets';
 
 export default function PatientDashboardPage() {
   const { refreshUser } = useAuth();
