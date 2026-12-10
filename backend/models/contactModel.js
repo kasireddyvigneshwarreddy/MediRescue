@@ -16,3 +16,14 @@ export async function listContactMessages() {
   );
   return result.rows;
 }
+
+export async function updateContactMessageStatus(id, status) {
+  const result = await query(
+    `UPDATE contact_messages
+     SET status = $1
+     WHERE id = $2
+     RETURNING *`,
+    [status, id]
+  );
+  return result.rows[0] || null;
+}

@@ -2,7 +2,7 @@ import { query } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
 import { parsePositiveInt } from '../utils/validators.js';
 import { listAllUsers, setUserActiveStatus } from '../models/userModel.js';
-import { listContactMessages as listContactRecords } from '../models/contactModel.js';
+import { listContactMessages as listContactRecords, updateContactMessageStatus } from '../models/contactModel.js';
 
 export async function getAdminStats(_req, res, next) {
   try {
@@ -93,6 +93,28 @@ export async function listContactMessages(_req, res, next) {
       success: true,
       count: messages.length,
       data: messages,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+const CONTACT_STATUSES = new Set(['new', 'reviewed', 'resolved']);
+
+export async function changeContactMessageStatus(req, res, next) {
+  try {
+    const messageId = parsePositiveInt(req.params.id);
+    if (!messageId) throw new ApiError(400, 'Invalid contact message ID.');
+    const { status } = req.body;
+    if (!CONTACT_STATUSES.has(status)) {
+      throw new ApiError(400, 'Status must be new, reviewed, or resolved.');
+    }
+    const updated = await updateContactMessageStatus(messageId, status);
+    if (!updated) throw new ApiError(404, 'Contact message not found.');
+    res.status(200).json({
+      success: true,
+      message: 'Contact message status updated.',
+      data: updated,
     });
   } catch (err) {
     next(err);

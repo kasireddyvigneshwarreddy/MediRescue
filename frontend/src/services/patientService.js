@@ -36,6 +36,10 @@ export const adminService = {
     const { data } = await api.get('/admin/messages');
     return data.data;
   },
+  async updateMessageStatus(id, status) {
+    const { data } = await api.patch(`/admin/messages/${id}/status`, { status });
+    return data.data;
+  },
 };
 
 export const contactService = {

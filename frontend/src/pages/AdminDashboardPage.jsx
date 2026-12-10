@@ -245,6 +245,18 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleMessageStatus = async (messageId, status) => {
+    setError('');
+    setSuccess('');
+    try {
+      await adminService.updateMessageStatus(messageId, status);
+      setSuccess(`Contact message #${messageId} marked ${status}.`);
+      await loadAll();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update contact message status.'));
+    }
+  };
+
   const handleToggleUser = async (userId, currentActive) => {
     setError('');
     setSuccess('');
@@ -671,6 +683,8 @@ export default function AdminDashboardPage() {
                           <th>Subject</th>
                           <th>Message</th>
                           <th>Received</th>
+                          <th>Status</th>
+                          <th>Action</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -683,6 +697,19 @@ export default function AdminDashboardPage() {
                             <td>{m.subject}</td>
                             <td style={{ maxWidth: 320 }}>{m.message}</td>
                             <td>{String(m.created_at).slice(0, 10)}</td>
+                            <td><StatusBadge status={m.status} /></td>
+                            <td>
+                              <select
+                                className="form-control"
+                                aria-label={`Update status for message ${m.id}`}
+                                value={m.status}
+                                onChange={(e) => handleMessageStatus(m.id, e.target.value)}
+                              >
+                                <option value="new">New</option>
+                                <option value="reviewed">Reviewed</option>
+                                <option value="resolved">Resolved</option>
+                              </select>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
