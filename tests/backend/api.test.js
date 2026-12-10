@@ -1,8 +1,11 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import request from 'supertest';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { createRequire } from 'node:module';
+
+const require = createRequire(new URL('../../backend/package.json', import.meta.url));
+const request = require('supertest');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 // Configure test environment before importing app/env
 process.env.NODE_ENV = 'test';
