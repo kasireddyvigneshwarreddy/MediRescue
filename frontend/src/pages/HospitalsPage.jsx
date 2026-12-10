@@ -7,6 +7,7 @@ import { getErrorMessage } from '../services/api';
 import HospitalCard from '../components/HospitalCard';
 import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
@@ -256,7 +257,7 @@ export default function HospitalsPage() {
             </div>
           </div>
 
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && hospitals.length > 0 && <div className="alert alert-error">{error}</div>}
 
           <div
             style={{
@@ -300,6 +301,8 @@ export default function HospitalsPage() {
               <div className="spinner" />
               <p>Loading hospital directory...</p>
             </div>
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadHospitals} />
           ) : hospitals.length === 0 ? (
             <EmptyState
               icon={Building2}
