@@ -22,6 +22,7 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { downloadCsv } from '../utils/csv';
+import { formatDate, formatTime } from '../utils/date';
 import Pagination from '../components/Pagination';
 
 const EMPTY_HOSPITAL = {
@@ -787,7 +788,7 @@ export default function AdminDashboardPage() {
                             <strong>{a.doctor_name}</strong>
                             <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{a.hospital_name}</div>
                           </td>
-                          <td>{String(a.appointment_date).slice(0, 10)} at {a.time_slot}</td>
+                          <td>{formatDate(a.appointment_date)} at {formatTime(a.time_slot)}</td>
                           <td><StatusBadge status={a.status} /></td>
                           <td>
                             <select

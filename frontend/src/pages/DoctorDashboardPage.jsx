@@ -5,7 +5,7 @@ import { appointmentService } from '../services/appointmentService';
 import { getErrorMessage } from '../services/api';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
-import { getLocalIsoDate } from '../utils/date';
+import { getLocalIsoDate, formatDate, formatTime } from '../utils/date';
 import Pagination from '../components/Pagination';
 import LoadingState from '../components/LoadingState';
 
@@ -157,7 +157,7 @@ export default function DoctorDashboardPage() {
                             </div>
                           </td>
                           <td>
-                            <strong>{String(appt.appointment_date).slice(0, 10)}</strong> at {appt.time_slot}
+                            <strong>{formatDate(appt.appointment_date)}</strong> at {formatTime(appt.time_slot)}
                           </td>
                           <td style={{ maxWidth: 260 }}>{appt.reason}</td>
                           <td>
