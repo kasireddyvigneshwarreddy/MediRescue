@@ -7,6 +7,7 @@ import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
 import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
@@ -240,7 +241,7 @@ export default function DoctorsPage() {
             </div>
           </div>
 
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && doctors.length > 0 && <div className="alert alert-error">{error}</div>}
 
           <div
             style={{
@@ -280,6 +281,8 @@ export default function DoctorsPage() {
               <div className="spinner" />
               <p>Loading doctor profiles...</p>
             </div>
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadDoctors} />
           ) : doctors.length === 0 ? (
             <EmptyState
               icon={Stethoscope}
