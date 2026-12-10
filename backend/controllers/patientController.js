@@ -5,7 +5,7 @@ import {
   listAllPatients,
   updatePatientByUserId,
 } from '../models/patientModel.js';
-import { findAppointmentsByPatientId } from '../models/appointmentModel.js';
+import { findAppointmentsByPatientId, findAppointmentsByPatientIdPage } from '../models/appointmentModel.js';
 import { getPatientProfileValidationError } from '../utils/validators.js';
 import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 
@@ -51,18 +51,40 @@ export async function getPatientDashboardStats(req, res, next) {
       patient = await findPatientByUserId(req.user.id);
     }
 
-    const appointments = await findAppointmentsByPatientId(patient.id);
+    const allAppointments = await findAppointmentsByPatientId(patient.id);
     const todayIso = new Date().toISOString().slice(0, 10);
     const stats = {
-      total: appointments.length,
-      upcoming: appointments.filter(
+      total: allAppointments.length,
+      upcoming: allAppointments.filter(
         (a) => ['pending', 'confirmed'].includes(a.status) && String(a.appointment_date).slice(0, 10) >= todayIso
       ).length,
-      completed: appointments.filter((a) => a.status === 'completed').length,
-      cancelled: appointments.filter((a) => a.status === 'cancelled').length,
+      completed: allAppointments.filter((a) => a.status === 'completed').length,
+      cancelled: allAppointments.filter((a) => a.status === 'cancelled').length,
     };
 
-    res.status(200).json({ success: true, data: { profile: patient, stats, appointments } });
+    const { status = '', dateFrom = '', dateTo = '' } = req.query;
+    const pagination = parsePagination(req.query, { defaultPageSize: 20, maxPageSize: 100 });
+    const result = await findAppointmentsByPatientIdPage(patient.id, {
+      status: String(status).trim(),
+      dateFrom: String(dateFrom).trim(),
+      dateTo: String(dateTo).trim(),
+      limit: pagination.limit,
+      offset: pagination.offset,
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        profile: patient,
+        stats,
+        appointments: result.rows,
+        pagination: buildPaginationMetadata({
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          totalItems: result.total,
+        }),
+      },
+    });
   } catch (err) {
     next(err);
   }
