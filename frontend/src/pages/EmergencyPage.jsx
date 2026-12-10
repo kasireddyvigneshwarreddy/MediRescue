@@ -12,6 +12,7 @@ import {
 import { hospitalService } from '../services/hospitalService';
 import EmergencyCallButton from '../components/EmergencyCallButton';
 import EmergencyNotice from '../components/EmergencyNotice';
+import CopyButton from '../components/CopyButton';
 
 const HELPLINES = [
   { number: '112', label: 'National Emergency Helpline (India)', desc: 'Unified Police, Fire, and Medical Emergency' },
@@ -112,9 +113,12 @@ export default function EmergencyPage() {
                   <p style={{ fontSize: '0.86rem', color: 'var(--color-text-secondary)', marginBottom: '1rem' }}>
                     {item.desc}
                   </p>
-                  <a href={`tel:${item.number}`} className="btn btn-danger btn-sm">
-                    <PhoneCall size={14} /> Call {item.number}
-                  </a>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <a href={`tel:${item.number}`} className="btn btn-danger btn-sm">
+                      <PhoneCall size={14} /> Call {item.number}
+                    </a>
+                    <CopyButton value={item.number} label={`Copy helpline number ${item.number}`} />
+                  </div>
                 </div>
               </div>
             ))}
