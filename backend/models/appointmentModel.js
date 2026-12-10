@@ -86,13 +86,21 @@ export async function findAppointmentsByDoctorId(doctorId) {
   return result.rows;
 }
 
-export async function findAllAppointments({ status = '', search = '' } = {}) {
+export async function findAllAppointments({ status = '', search = '', dateFrom = '', dateTo = '' } = {}) {
   const conditions = [];
   const params = [];
 
   if (status) {
     params.push(status);
     conditions.push(`a.status = $${params.length}`);
+  }
+  if (dateFrom) {
+    params.push(dateFrom);
+    conditions.push(`a.appointment_date >= ${params.length}::DATE`);
+  }
+  if (dateTo) {
+    params.push(dateTo);
+    conditions.push(`a.appointment_date <= ${params.length}::DATE`);
   }
   if (search) {
     params.push(`%${search}%`);

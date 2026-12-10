@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { validateAppointmentListFilters } from '../utils/appointmentFilters.js';
 import { buildSlotsFromWindows } from '../utils/slotGenerator.js';
 import {
   isFutureOrTodayDate,
@@ -257,10 +258,17 @@ export async function updateAppointmentStatus(req, res, next) {
 
 export async function listAllAppointments(req, res, next) {
   try {
-    const { status = '', search = '' } = req.query;
+    const { status = '', search = '', dateFrom = '', dateTo = '' } = req.query;
+    const normalizedStatus = String(status).trim();
+    const from = String(dateFrom).trim();
+    const to = String(dateTo).trim();
+    const validationError = validateAppointmentListFilters({ status: normalizedStatus, dateFrom: from, dateTo: to });
+    if (validationError) throw new ApiError(400, validationError);
     const appointments = await findAllAppointments({
-      status: String(status).trim(),
+      status: normalizedStatus,
       search: String(search).trim(),
+      dateFrom: from,
+      dateTo: to,
     });
 
     res.status(200).json({
