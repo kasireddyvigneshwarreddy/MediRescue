@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BedDouble, CalendarCheck, MapPin, Phone, Star, Stethoscope } from 'lucide-react';
 import EmergencyCallButton from './EmergencyCallButton';
+import MapDirectionsLink from './MapDirectionsLink';
 
 export default function HospitalCard({ hospital }) {
   const facilities = Array.isArray(hospital.facilities) ? hospital.facilities : [];
@@ -111,6 +112,7 @@ export default function HospitalCard({ hospital }) {
             Details <ArrowRight size={14} />
           </Link>
           <EmergencyCallButton phone={hospital.phone} label="Call" />
+          <MapDirectionsLink address={[hospital.address, hospital.city, hospital.state].filter(Boolean).join(', ')} label="Map" />
           <Link to={`/appointments?hospitalId=${hospital.id}`} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
             <CalendarCheck size={14} /> Book Visit
           </Link>
