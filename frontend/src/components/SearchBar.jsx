@@ -1,4 +1,4 @@
-import { RefreshCw, Search } from 'lucide-react';
+import { RefreshCw, Search, X } from 'lucide-react';
 
 /**
  * Reusable search & filter bar for Hospital and Doctor discovery
@@ -49,6 +49,12 @@ export default function SearchBar({
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
           />
+          {searchValue && (
+            <button type="button" onClick={() => onSearchChange('')} aria-label="Clear search"
+              style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--color-text-muted)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+              <X size={16} />
+            </button>
+          )}
         </div>
       </div>
 
