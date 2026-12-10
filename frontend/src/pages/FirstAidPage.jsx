@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Wind,
   Zap,
+  X,
 } from 'lucide-react';
 
 const FIRST_AID_TOPICS = [
@@ -187,7 +188,16 @@ export default function FirstAidPage() {
                   value={queryText}
                   onChange={(e) => setQueryText(e.target.value)}
                 />
+                {queryText && (
+                  <button type="button" onClick={() => setQueryText('')} aria-label="Clear first aid search"
+                    style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+                    <X size={16} />
+                  </button>
+                )}
               </div>
+              <span aria-live="polite" style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
+                {filteredTopics.length} {filteredTopics.length === 1 ? 'topic' : 'topics'} found
+              </span>
 
               <a href="tel:112" className="btn btn-danger btn-sm">
                 <PhoneCall size={15} /> Emergency: Dial 112
