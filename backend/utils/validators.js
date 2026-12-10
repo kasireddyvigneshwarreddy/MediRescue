@@ -156,3 +156,9 @@ export function getHospitalProfileValidationError(payload = {}, { partial = fals
 export function isValidTimeSlot(value) {
   return typeof value === 'string' && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value.trim());
 }
+
+export function getAppointmentReasonValidationError(reason) {
+  if (typeof reason !== 'string' || reason.trim().length < 5) return 'Please briefly describe the reason for your visit.';
+  if (reason.trim().length > 1000) return 'Appointment reason must be 1000 characters or fewer.';
+  return null;
+}

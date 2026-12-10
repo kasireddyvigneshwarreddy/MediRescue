@@ -9,6 +9,7 @@ import {
   isValidEmail,
   isValidPhone,
   isValidTimeSlot,
+  getAppointmentReasonValidationError,
   parsePositiveInt,
 } from '../utils/validators.js';
 import { findDoctorById, findDoctorByUserId, getDoctorAvailabilityWindows } from '../models/doctorModel.js';
@@ -64,9 +65,8 @@ export async function createAppointment(req, res, next) {
     if (patientEmail && !isValidEmail(patientEmail)) {
       throw new ApiError(400, 'Please enter a valid patient email address.');
     }
-    if (!reason || String(reason).trim().length < 5) {
-      throw new ApiError(400, 'Please briefly describe the reason for your visit.');
-    }
+    const reasonError = getAppointmentReasonValidationError(reason);
+    if (reasonError) throw new ApiError(400, reasonError);
 
     const hospital = await findHospitalById(parsedHospitalId);
     if (!hospital) {

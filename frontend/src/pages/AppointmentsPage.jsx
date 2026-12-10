@@ -15,6 +15,7 @@ import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
 import CopyButton from '../components/CopyButton';
+import CharacterCounter from '../components/CharacterCounter';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 import { getLocalIsoDate } from '../utils/date';
@@ -382,8 +383,11 @@ export default function AppointmentsPage() {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="Briefly describe your consultation reason..."
+                    maxLength={1000}
+                    aria-describedby="appointment-reason-count"
                     required
                   />
+                  <CharacterCounter id="appointment-reason-count" value={reason} maxLength={1000} />
                 </div>
 
                 <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
