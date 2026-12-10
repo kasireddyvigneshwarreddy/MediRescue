@@ -12,6 +12,10 @@ export default function DoctorDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -53,7 +57,13 @@ export default function DoctorDashboardPage() {
 
   const doctor = data?.doctor;
   const stats = data?.stats || { total: 0, upcoming: 0, completed: 0, cancelled: 0 };
-  const appointments = data?.appointments || [];
+  const appointments = (data?.appointments || []).filter((appointment) => {
+    const date = String(appointment.appointment_date).slice(0, 10);
+    const query = searchTerm.trim().toLowerCase();
+    const matchesStatus = !statusFilter || appointment.status === statusFilter;
+    const matchesSearch = !query || appointment.patient_name.toLowerCase().includes(query) || (appointment.patient_phone || '').toLowerCase().includes(query) || (appointment.reason || '').toLowerCase().includes(query);
+    return matchesStatus && matchesSearch && (!dateFrom || date >= dateFrom) && (!dateTo || date <= dateTo);
+  });
 
   return (
     <div>
@@ -88,6 +98,15 @@ export default function DoctorDashboardPage() {
               <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Stethoscope size={20} color="#1677D2" /> Scheduled Patient Appointments
               </h2>
+              <div className="grid-4" style={{ marginBottom: '1rem', gap: '0.7rem' }}>
+                <input className="form-control" aria-label="Search patient appointments" placeholder="Search patient or reason" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                <select className="form-control" aria-label="Filter doctor appointments by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+                </select>
+                <input className="form-control" type="date" aria-label="Appointments from date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                <input className="form-control" type="date" aria-label="Appointments to date" min={dateFrom || undefined} value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+              </div>
+              {(searchTerm || statusFilter || dateFrom || dateTo) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSearchTerm(''); setStatusFilter(''); setDateFrom(''); setDateTo(''); }}>Clear filters</button>}
 
               {appointments.length === 0 ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
