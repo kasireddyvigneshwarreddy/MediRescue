@@ -15,8 +15,10 @@ import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
 
+import { getLocalIsoDate } from '../utils/date';
+
 function getTodayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return getLocalIsoDate();
 }
 
 export default function AppointmentsPage() {
