@@ -16,6 +16,8 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
+import ShareButton from '../components/ShareButton';
+import MapDirectionsLink from '../components/MapDirectionsLink';
 import { getErrorMessage } from '../services/api';
 
 const DAY_NAMES = [
@@ -148,7 +150,13 @@ export default function DoctorDetailPage() {
             }}
           >
             <div>
-              <h1>{doctor.full_name}</h1>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+                <h1>{doctor.full_name}</h1>
+                <ShareButton title={doctor.full_name} text={`Doctor profile for ${doctor.full_name} on MediRescue.`} />
+              </div>
+            <ShareButton title={doctor.full_name} text={`Doctor profile for ${doctor.full_name} on MediRescue.`} />
+          </div>
               <p>
                 {doctor.specialization} &bull; {doctor.qualifications}
               </p>
@@ -408,6 +416,7 @@ export default function DoctorDetailPage() {
                         ? ` (${doctor.hospital_city})`
                         : ''}
                     </Link>
+                    <MapDirectionsLink address={[doctor.hospital_address, doctor.hospital_city].filter(Boolean).join(', ')} label="Get directions" />
                   </div>
 
                   {doctor.email && (
