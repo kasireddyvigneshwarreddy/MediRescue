@@ -4,7 +4,7 @@ export function notFoundHandler(req, _res, next) {
   next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 }
 
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
   const details = statusCode < 500 ? err.details || undefined : undefined;
@@ -38,5 +38,6 @@ export function errorHandler(err, _req, res, _next) {
     success: false,
     message,
     ...(details ? { details } : {}),
+    ...(req.requestId ? { requestId: req.requestId } : {}),
   });
 }
