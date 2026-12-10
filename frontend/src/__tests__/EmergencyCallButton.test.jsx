@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getTelephoneHref } from '../components/EmergencyCallButton';
 
-describe('hospital telephone links', () => {
-  it('normalizes common formatted phone numbers for tel links', () => {
-    expect(getTelephoneHref('+91-80-4100-1001')).toBe('tel:+918041001001');
-    expect(getTelephoneHref('(080) 4100 1001')).toBe('tel:08041001001');
+describe('getTelephoneHref', () => {
+  it('normalizes common phone formatting for tel links', () => {
+    expect(getTelephoneHref('+91 80-4000-0112')).toBe('tel:+918040000112');
+    expect(getTelephoneHref('(080) 4000 0112')).toBe('tel:08040000112');
   });
 
-  it('rejects missing, malformed, and too-short phone numbers', () => {
-    expect(getTelephoneHref('')).toBeNull();
-    expect(getTelephoneHref('not-a-number')).toBeNull();
-    expect(getTelephoneHref('12345')).toBeNull();
-    expect(getTelephoneHref(null)).toBeNull();
+  it('rejects malformed or unsafe phone values', () => {
+    for (const value of [null, '', 'call 112', '12345', '12345678901234567', '+91-abc-112']) {
+      expect(getTelephoneHref(value)).toBeNull();
+    }
   });
 });
