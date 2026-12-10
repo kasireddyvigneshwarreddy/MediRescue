@@ -19,6 +19,8 @@ import {
   updateAppointmentStatus as updateAppointmentStatusRecord,
 } from '../models/appointmentModel.js';
 
+import { canTransitionAppointmentStatus } from '../utils/appointmentStatus.js';
+
 const ALLOWED_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'];
 
 export async function createAppointment(req, res, next) {
@@ -232,6 +234,10 @@ export async function updateAppointmentStatus(req, res, next) {
     const existing = await findAppointmentById(appointmentId);
     if (!existing) {
       throw new ApiError(404, 'Appointment not found.');
+    }
+
+    if (!canTransitionAppointmentStatus(existing.status, status)) {
+      throw new ApiError(409, `Appointment cannot transition from ${existing.status} to ${status}.`);
     }
 
     if (req.user.role === 'doctor' && existing.doctor_user_id !== req.user.id) {
