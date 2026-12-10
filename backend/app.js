@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { testDbConnection } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
+import { requestContext } from './middleware/requestContext.js';
 import authRoutes from './routes/authRoutes.js';
 import hospitalRoutes from './routes/hospitalRoutes.js';
 import doctorRoutes from './routes/doctorRoutes.js';
@@ -14,6 +15,7 @@ import contactRoutes from './routes/contactRoutes.js';
 
 const app = express();
 
+app.use(requestContext);
 app.use(helmet());
 app.use(
   cors({
