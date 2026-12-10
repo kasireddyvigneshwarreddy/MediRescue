@@ -129,6 +129,10 @@ CREATE INDEX IF NOT EXISTS idx_appointments_status_date
 CREATE INDEX IF NOT EXISTS idx_contact_messages_status_created
   ON contact_messages (status, created_at DESC);
 
+-- Supports date-range filters when administrators view all message statuses.
+CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at
+  ON contact_messages (created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_doctors_rating_experience
   ON doctors (rating DESC, experience_years DESC);
 
