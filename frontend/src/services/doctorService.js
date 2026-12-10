@@ -25,6 +25,10 @@ export const doctorService = {
     const { data } = await api.post('/doctors', payload);
     return data.data;
   },
+  async updateAvailability(id, windows) {
+    const { data } = await api.put(`/doctors/${id}/availability`, { windows });
+    return data.data;
+  },
   async update(id, payload) {
     const { data } = await api.put(`/doctors/${id}`, payload);
     return data.data;

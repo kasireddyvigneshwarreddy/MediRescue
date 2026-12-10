@@ -1,4 +1,6 @@
 import { ApiError } from '../utils/ApiError.js';
+import { replaceDoctorAvailability } from '../models/doctorAvailabilityModel.js';
+import { validateAvailabilityWindows } from '../utils/availability.js';
 import { getDoctorProfileValidationError, isValidEmail, isValidIsoDate, parsePositiveInt } from '../utils/validators.js';
 import { buildSlotsFromWindows } from '../utils/slotGenerator.js';
 import {
@@ -238,6 +240,31 @@ export async function getDoctorDashboard(req, res, next) {
         stats,
         appointments,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateDoctorAvailability(req, res, next) {
+  try {
+    const doctorId = parsePositiveInt(req.params.id);
+    if (!doctorId) throw new ApiError(400, 'Invalid doctor ID.');
+    const validationError = validateAvailabilityWindows(req.body?.windows);
+    if (validationError) throw new ApiError(400, validationError);
+    const doctor = await findDoctorById(doctorId);
+    if (!doctor) throw new ApiError(404, 'Doctor not found.');
+
+    const windows = req.body.windows.map((window) => ({
+      ...window,
+      slotDurationMinutes: Number(window.slotDurationMinutes ?? 30),
+    }));
+    await replaceDoctorAvailability(doctorId, windows);
+    const availability = await getDoctorAvailabilityWindows(doctorId);
+    res.status(200).json({
+      success: true,
+      message: 'Doctor availability schedule updated.',
+      data: availability,
     });
   } catch (err) {
     next(err);
