@@ -5,6 +5,10 @@ export const doctorService = {
     const { data } = await api.get('/doctors', { params });
     return data.data;
   },
+  async listPage(params = {}) {
+    const { data } = await api.get('/doctors', { params });
+    return data;
+  },
   async getSpecializations() {
     const { data } = await api.get('/doctors/specializations');
     return data.data;
