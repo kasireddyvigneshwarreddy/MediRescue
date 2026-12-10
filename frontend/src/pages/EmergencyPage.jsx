@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { hospitalService } from '../services/hospitalService';
 import EmergencyCallButton from '../components/EmergencyCallButton';
+import EmergencyNotice from '../components/EmergencyNotice';
 
 const HELPLINES = [
   { number: '112', label: 'National Emergency Helpline (India)', desc: 'Unified Police, Fire, and Medical Emergency' },
@@ -86,6 +87,7 @@ export default function EmergencyPage() {
 
       <section className="section">
         <div className="container">
+          <EmergencyNotice />
           {/* Mandatory Safety Disclaimer */}
           <div className="alert alert-warning" style={{ marginBottom: '2.25rem' }}>
             <ShieldAlert size={22} style={{ flexShrink: 0, marginTop: 2 }} />

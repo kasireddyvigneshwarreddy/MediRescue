@@ -3,6 +3,7 @@ import { CheckCircle2, Mail, MapPin, Phone, PhoneCall, Send } from 'lucide-react
 import { contactService } from '../services/patientService';
 import { getErrorMessage } from '../services/api';
 import CharacterCounter from '../components/CharacterCounter';
+import EmergencyNotice from '../components/EmergencyNotice';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -77,6 +78,9 @@ export default function ContactPage() {
       </section>
 
       <section className="section">
+        <div className="container">
+          <EmergencyNotice />
+        </div>
         <div className="container grid-2" style={{ alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div className="card">
