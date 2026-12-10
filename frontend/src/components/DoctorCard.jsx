@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom';
+import EmergencyCallButton from './EmergencyCallButton';
 import {
   Building2,
   CalendarCheck,
@@ -210,6 +211,7 @@ export default function DoctorCard({ doctor }) {
           >
             <User size={14} /> Profile
           </Link>
+          <EmergencyCallButton phone={doctor.phone} label="Call" />
 
           {isAvailable ? (
             <Link
