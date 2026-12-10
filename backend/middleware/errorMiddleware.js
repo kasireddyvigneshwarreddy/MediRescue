@@ -7,7 +7,10 @@ export function notFoundHandler(req, _res, next) {
 export function errorHandler(err, _req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
-  const details = err.details || undefined;
+  const details = statusCode < 500 ? err.details || undefined : undefined;
+  if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+    message = 'An unexpected server error occurred. Please try again later.';
+  }
 
   // Map common PostgreSQL constraint error codes
   if (err.code === '23505') {
