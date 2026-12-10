@@ -6,6 +6,7 @@ import { hospitalService } from '../services/hospitalService';
 import { getErrorMessage } from '../services/api';
 import HospitalCard from '../components/HospitalCard';
 import SearchBar from '../components/SearchBar';
+import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
@@ -300,36 +301,13 @@ export default function HospitalsPage() {
               <p>Loading hospital directory...</p>
             </div>
           ) : hospitals.length === 0 ? (
-            <div className="card">
-              <div
-                className="card-body"
-                style={{
-                  textAlign: 'center',
-                  padding: '3rem 1.5rem',
-                }}
-              >
-                <Building2
-                  size={38}
-                  color="var(--color-text-muted)"
-                  style={{ marginBottom: '0.8rem' }}
-                />
-
-                <h3>No hospitals found</h3>
-
-                <p style={{ color: 'var(--color-text-secondary)' }}>
-                  We couldn't find hospitals matching your current search.
-                  Try changing or removing some filters.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="btn btn-primary btn-sm"
-                >
-                  <X size={15} /> Clear All Filters
-                </button>
-              </div>
-            </div>
+            <EmptyState
+              icon={Building2}
+              title="No hospitals found"
+              description="We couldn't find hospitals matching your current search. Try changing or removing some filters."
+              actionLabel="Clear all filters"
+              onAction={resetFilters}
+            />
           ) : (
             <>
               <div className="grid-3">

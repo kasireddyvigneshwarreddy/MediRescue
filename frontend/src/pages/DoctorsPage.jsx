@@ -6,6 +6,7 @@ import { doctorService } from '../services/doctorService';
 import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
 import SearchBar from '../components/SearchBar';
+import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 
 export default function DoctorsPage() {
@@ -280,36 +281,13 @@ export default function DoctorsPage() {
               <p>Loading doctor profiles...</p>
             </div>
           ) : doctors.length === 0 ? (
-            <div className="card">
-              <div
-                className="card-body"
-                style={{
-                  textAlign: 'center',
-                  padding: '3rem 1.5rem',
-                }}
-              >
-                <Stethoscope
-                  size={38}
-                  color="var(--color-text-muted)"
-                  style={{ marginBottom: '0.8rem' }}
-                />
-
-                <h3>No doctors found</h3>
-
-                <p style={{ color: 'var(--color-text-secondary)' }}>
-                  We couldn't find doctors matching your current search.
-                  Try changing or removing some filters.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="btn btn-primary btn-sm"
-                >
-                  <X size={15} /> Clear All Filters
-                </button>
-              </div>
-            </div>
+            <EmptyState
+              icon={Stethoscope}
+              title="No doctors found"
+              description="We couldn't find doctors matching your current search. Try changing or removing some filters."
+              actionLabel="Clear all filters"
+              onAction={resetFilters}
+            />
           ) : (
             <>
               <div className="grid-3">
