@@ -10,6 +10,7 @@ import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import LoadingState from '../components/LoadingState';
 import useDebouncedValue from '../hooks/useDebouncedValue';
+import FilterChips from '../components/FilterChips';
 import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
@@ -182,6 +183,7 @@ export default function HospitalsPage() {
                 </div>
               </div>
 
+              <FilterChips options={filters.facilities} value={facility} onChange={setFacility} label="Hospital facility quick filters" />
               {activeFilters.length > 0 && (
                 <div
                   style={{
