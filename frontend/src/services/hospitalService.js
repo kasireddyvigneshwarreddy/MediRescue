@@ -5,6 +5,10 @@ export const hospitalService = {
     const { data } = await api.get('/hospitals', { params });
     return data.data;
   },
+  async listPage(params = {}) {
+    const { data } = await api.get('/hospitals', { params });
+    return data;
+  },
   async getFilters() {
     const { data } = await api.get('/hospitals/filters');
     return data.data;

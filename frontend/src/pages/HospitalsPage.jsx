@@ -6,10 +6,14 @@ import { hospitalService } from '../services/hospitalService';
 import { getErrorMessage } from '../services/api';
 import HospitalCard from '../components/HospitalCard';
 import SearchBar from '../components/SearchBar';
+import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [hospitals, setHospitals] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
+  const pageSize = 12;
   const [filters, setFilters] = useState({ cities: [], facilities: [] });
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const [city, setCity] = useState(() => searchParams.get('city') || '');
@@ -27,16 +31,19 @@ export default function HospitalsPage() {
     setError('');
 
     try {
-      const data = await hospitalService.list({
+      const response = await hospitalService.listPage({
         search: search.trim(),
         city,
         facility,
         emergencyOnly: emergencyOnly ? 'true' : 'false',
         minBeds,
         sortBy,
+        page,
+        pageSize,
       });
 
-      setHospitals(data);
+      setHospitals(response.data || []);
+      setPagination(response.pagination || null);
     } catch (err) {
       setError(
         getErrorMessage(
@@ -47,7 +54,7 @@ export default function HospitalsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, city, facility, emergencyOnly, minBeds, sortBy]);
+  }, [search, city, facility, emergencyOnly, minBeds, sortBy, page]);
 
   useEffect(() => {
     hospitalService
@@ -55,6 +62,10 @@ export default function HospitalsPage() {
       .then((data) => setFilters(data))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, city, facility, emergencyOnly, minBeds, sortBy]);
 
   useEffect(() => {
     const timer = setTimeout(loadHospitals, 250);
@@ -320,11 +331,22 @@ export default function HospitalsPage() {
               </div>
             </div>
           ) : (
-            <div className="grid-3">
-              {hospitals.map((hospital) => (
-                <HospitalCard key={hospital.id} hospital={hospital} />
-              ))}
-            </div>
+            <>
+              <div className="grid-3">
+                {hospitals.map((hospital) => (
+                  <HospitalCard key={hospital.id} hospital={hospital} />
+                ))}
+              </div>
+              {pagination && (
+                <Pagination
+                  page={pagination.page}
+                  pageSize={pagination.pageSize}
+                  totalItems={pagination.totalItems}
+                  onPageChange={setPage}
+                  disabled={loading}
+                />
+              )}
+            </>
           )}
         </div>
       </section>
