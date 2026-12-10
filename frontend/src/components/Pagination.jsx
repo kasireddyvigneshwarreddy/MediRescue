@@ -1,5 +1,5 @@
 import '../styles/pagination.css';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 export default function Pagination({
   page = 1,
@@ -23,6 +23,15 @@ export default function Pagination({
         <button
           type="button"
           className="btn btn-outline btn-sm"
+          onClick={() => onPageChange(1)}
+          disabled={disabled || page <= 1}
+          aria-label="Go to first page"
+        >
+          <ChevronsLeft size={15} /> First
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
           onClick={() => onPageChange(page - 1)}
           disabled={disabled || page <= 1}
           aria-label="Go to previous page"
@@ -40,6 +49,15 @@ export default function Pagination({
           aria-label="Go to next page"
         >
           Next <ChevronRight size={15} />
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          onClick={() => onPageChange(totalPages)}
+          disabled={disabled || page >= totalPages}
+          aria-label="Go to last page"
+        >
+          Last <ChevronsRight size={15} />
         </button>
       </div>
     </nav>
