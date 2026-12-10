@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { validateAppointmentStatusNotes } from '../utils/appointmentNotes.js';
 import { validateAppointmentListFilters } from '../utils/appointmentFilters.js';
 import { buildSlotsFromWindows } from '../utils/slotGenerator.js';
@@ -14,6 +15,7 @@ import { createPatientProfile, findPatientByUserId } from '../models/patientMode
 import {
   createAppointment as createAppointmentRecord,
   findAllAppointments,
+  findAllAppointmentsPage,
   findAppointmentById,
   findAppointmentsByDoctorId,
   findAppointmentsByPatientId,
@@ -266,17 +268,25 @@ export async function listAllAppointments(req, res, next) {
     const to = String(dateTo).trim();
     const validationError = validateAppointmentListFilters({ status: normalizedStatus, dateFrom: from, dateTo: to });
     if (validationError) throw new ApiError(400, validationError);
-    const appointments = await findAllAppointments({
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await findAllAppointmentsPage({
       status: normalizedStatus,
-      search: String(search).trim(),
+      search: String(search).trim().slice(0, 120),
       dateFrom: from,
       dateTo: to,
+      limit: pagination.limit,
+      offset: pagination.offset,
     });
 
     res.status(200).json({
       success: true,
-      count: appointments.length,
-      data: appointments,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);
