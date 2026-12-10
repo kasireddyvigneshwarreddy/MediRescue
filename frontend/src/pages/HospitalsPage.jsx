@@ -9,6 +9,7 @@ import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import LoadingState from '../components/LoadingState';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
@@ -19,6 +20,7 @@ export default function HospitalsPage() {
   const pageSize = 12;
   const [filters, setFilters] = useState({ cities: [], facilities: [] });
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [city, setCity] = useState(() => searchParams.get('city') || '');
   const [facility, setFacility] = useState(() => searchParams.get('facility') || '');
   const [emergencyOnly, setEmergencyOnly] = useState(
@@ -35,7 +37,7 @@ export default function HospitalsPage() {
 
     try {
       const response = await hospitalService.listPage({
-        search: search.trim(),
+        search: debouncedSearch.trim(),
         city,
         facility,
         emergencyOnly: emergencyOnly ? 'true' : 'false',
@@ -57,7 +59,7 @@ export default function HospitalsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, city, facility, emergencyOnly, minBeds, sortBy, page]);
+  }, [debouncedSearch, city, facility, emergencyOnly, minBeds, sortBy, page]);
 
   useEffect(() => {
     hospitalService
@@ -71,8 +73,7 @@ export default function HospitalsPage() {
   }, [search, city, facility, emergencyOnly, minBeds, sortBy]);
 
   useEffect(() => {
-    const timer = setTimeout(loadHospitals, 250);
-    return () => clearTimeout(timer);
+    loadHospitals();
   }, [loadHospitals]);
 
   const activeFilters = [
