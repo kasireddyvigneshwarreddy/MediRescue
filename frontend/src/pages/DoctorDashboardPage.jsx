@@ -130,6 +130,7 @@ export default function DoctorDashboardPage() {
                 <input className="form-control" type="date" aria-label="Appointments from date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
                 <input className="form-control" type="date" aria-label="Appointments to date" min={dateFrom || undefined} value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
               </div>
+              <DateRangePresets onChange={({ dateFrom: from, dateTo: to }) => { setDateFrom(from); setDateTo(to); }} />
               {(searchTerm || statusFilter || dateFrom || dateTo) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSearchTerm(''); setStatusFilter(''); setDateFrom(''); setDateTo(''); }}>Clear filters</button>}
 
               {appointments.length === 0 ? (

@@ -324,6 +324,7 @@ export default function PatientDashboardPage() {
                       <label className="form-label" htmlFor="patient-date-to">To</label>
                       <input id="patient-date-to" type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} />
                     </div>
+                    <DateRangePresets onChange={({ dateFrom: from, dateTo: to }) => { setDateFrom(from); setDateTo(to); }} />
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadCsv('medirescue-my-appointments.csv', appointments, ['id', 'appointment_date', 'time_slot', 'doctor_name', 'hospital_name', 'status', 'reason'])} disabled={appointments.length === 0}>Export CSV</button>
                   <select
                     aria-label="Filter appointments by status"
