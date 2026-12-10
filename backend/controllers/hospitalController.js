@@ -12,12 +12,21 @@ import { findDoctors } from '../models/doctorModel.js';
 
 export async function listHospitals(req, res, next) {
   try {
-    const { search = '', city = '', facility = '', emergencyOnly = 'false' } = req.query;
+    const { search = '', city = '', facility = '', emergencyOnly = 'false', minBeds = '0', sortBy = 'rating' } = req.query;
+    const parsedMinBeds = Number(minBeds);
+    if (!Number.isInteger(parsedMinBeds) || parsedMinBeds < 0 || parsedMinBeds > 100000) {
+      throw new ApiError(400, 'minBeds must be a whole number between 0 and 100000.');
+    }
+    if (!['rating', 'name', 'beds'].includes(String(sortBy))) {
+      throw new ApiError(400, 'sortBy must be rating, name, or beds.');
+    }
     const hospitals = await findHospitals({
       search: String(search).trim(),
       city: String(city).trim(),
       facility: String(facility).trim(),
       emergencyOnly: emergencyOnly === 'true',
+      minBeds: parsedMinBeds,
+      sortBy: String(sortBy),
     });
 
     res.status(200).json({

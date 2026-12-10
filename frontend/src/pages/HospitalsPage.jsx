@@ -17,6 +17,8 @@ export default function HospitalsPage() {
   const [emergencyOnly, setEmergencyOnly] = useState(
     () => searchParams.get('emergencyOnly') === 'true'
   );
+  const [minBeds, setMinBeds] = useState('0');
+  const [sortBy, setSortBy] = useState('rating');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,6 +32,8 @@ export default function HospitalsPage() {
         city,
         facility,
         emergencyOnly: emergencyOnly ? 'true' : 'false',
+        minBeds,
+        sortBy,
       });
 
       setHospitals(data);
@@ -43,7 +47,7 @@ export default function HospitalsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, city, facility, emergencyOnly]);
+  }, [search, city, facility, emergencyOnly, minBeds, sortBy]);
 
   useEffect(() => {
     hospitalService
@@ -69,6 +73,8 @@ export default function HospitalsPage() {
     setCity('');
     setFacility('');
     setEmergencyOnly(false);
+    setMinBeds('0');
+    setSortBy('rating');
     setSearchParams({});
   };
 
@@ -146,6 +152,20 @@ export default function HospitalsPage() {
                 }}
                 onReset={resetFilters}
               />
+              <div className="grid-2" style={{ marginTop: '1rem', gap: '0.85rem' }}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="hospital-min-beds">Minimum bed capacity</label>
+                  <input id="hospital-min-beds" className="form-control" type="number" min="0" max="100000" value={minBeds} onChange={(e) => setMinBeds(e.target.value)} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="hospital-sort">Sort hospitals by</label>
+                  <select id="hospital-sort" className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                    <option value="rating">Highest rated</option>
+                    <option value="name">Name (A–Z)</option>
+                    <option value="beds">Largest capacity</option>
+                  </select>
+                </div>
+              </div>
 
               {activeFilters.length > 0 && (
                 <div
