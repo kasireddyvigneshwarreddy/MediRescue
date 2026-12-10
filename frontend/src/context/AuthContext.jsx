@@ -51,6 +51,12 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   useEffect(() => {
+    const handleSessionExpired = () => clearSession();
+    window.addEventListener('medirescue:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('medirescue:session-expired', handleSessionExpired);
+  }, [clearSession]);
+
+  useEffect(() => {
     const handleStorage = (event) => {
       if (event.key !== null && !['medirescue_token', 'medirescue_user'].includes(event.key)) return;
       const nextToken = localStorage.getItem('medirescue_token');

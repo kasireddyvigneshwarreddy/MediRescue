@@ -36,4 +36,15 @@ describe('cross-tab authentication synchronization', () => {
     });
     expect(screen.getByText('Signed out')).toBeInTheDocument();
   });
+  it('clears the in-memory session when an API response expires the token', () => {
+    localStorage.setItem('medirescue_token', 'expired-token');
+    localStorage.setItem('medirescue_user', JSON.stringify({ fullName: 'Ananya Verma' }));
+    const { unmount } = render(<AuthProvider><SessionStatus /></AuthProvider>);
+    act(() => {
+      window.dispatchEvent(new Event('medirescue:session-expired'));
+    });
+    expect(screen.getByText('Signed out')).toBeInTheDocument();
+    unmount();
+  });
+
 });
