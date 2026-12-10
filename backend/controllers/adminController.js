@@ -2,6 +2,7 @@ import { query } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
 import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { parsePositiveInt } from '../utils/validators.js';
+import { validateContactMessageFilters } from '../utils/contactFilters.js';
 import { listAllUsers, setUserActiveStatus } from '../models/userModel.js';
 import { listContactMessages as listContactRecords, updateContactMessageStatus } from '../models/contactModel.js';
 
@@ -97,11 +98,15 @@ export async function toggleUserStatus(req, res, next) {
 
 export async function listContactMessages(req, res, next) {
   try {
-    const { search = '', status = '' } = req.query;
+    const { search = '', status = '', dateFrom = '', dateTo = '' } = req.query;
+    const filterError = validateContactMessageFilters({ dateFrom: String(dateFrom), dateTo: String(dateTo) });
+    if (filterError) throw new ApiError(400, filterError);
     const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
     const result = await listContactRecords({
       search: String(search).trim().slice(0, 120),
       status: String(status).trim(),
+      dateFrom: String(dateFrom),
+      dateTo: String(dateTo),
       limit: pagination.limit,
       offset: pagination.offset,
     });

@@ -10,13 +10,21 @@ export async function createContactMessage({ name, email, phone, subject, messag
   return result.rows[0];
 }
 
-export async function listContactMessages({ search = '', status = '', limit = 100, offset = 0 } = {}) {
+export async function listContactMessages({ search = '', status = '', dateFrom = '', dateTo = '', limit = 100, offset = 0 } = {}) {
   const conditions = [];
   const params = [];
 
   if (status) {
     params.push(status);
     conditions.push(`status = $${params.length}`);
+  }
+  if (dateFrom) {
+    params.push(dateFrom);
+    conditions.push(`created_at >= ${params.length}::DATE`);
+  }
+  if (dateTo) {
+    params.push(dateTo);
+    conditions.push(`created_at < (${params.length}::DATE + INTERVAL '1 day')`);
   }
   if (search) {
     params.push(`%${search}%`);
