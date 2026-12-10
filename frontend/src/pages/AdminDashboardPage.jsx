@@ -24,6 +24,7 @@ import Modal from '../components/Modal';
 import { downloadCsv } from '../utils/csv';
 import { formatDate, formatTime } from '../utils/date';
 import Pagination from '../components/Pagination';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 const EMPTY_HOSPITAL = {
   name: '',
@@ -79,6 +80,8 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [pendingUserChange, setPendingUserChange] = useState(null);
+  const [updatingUser, setUpdatingUser] = useState(false);
 
   // Modals
   const [hospitalModalOpen, setHospitalModalOpen] = useState(false);
@@ -343,15 +346,24 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleToggleUser = async (userId, currentActive) => {
+  const handleToggleUser = (userId, currentActive) => {
+    setPendingUserChange({ userId, nextActive: !currentActive });
+  };
+
+  const confirmToggleUser = async () => {
+    if (!pendingUserChange) return;
     setError('');
     setSuccess('');
+    setUpdatingUser(true);
     try {
-      await adminService.toggleUserStatus(userId, !currentActive);
-      setSuccess(`Patient account ${!currentActive ? 'activated' : 'deactivated'}.`);
+      await adminService.toggleUserStatus(pendingUserChange.userId, pendingUserChange.nextActive);
+      setSuccess(`User account ${pendingUserChange.nextActive ? 'activated' : 'deactivated'}.`);
+      setPendingUserChange(null);
       await loadAll();
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to update user status.'));
+    } finally {
+      setUpdatingUser(false);
     }
   };
 
@@ -1188,6 +1200,18 @@ export default function AdminDashboardPage() {
           </div>
         </form>
       </Modal>
+      <ConfirmDialog
+        open={Boolean(pendingUserChange)}
+        title={pendingUserChange?.nextActive ? 'Activate this account?' : 'Deactivate this account?'}
+        description={pendingUserChange?.nextActive
+          ? 'This user will be able to sign in and use their assigned MediRescue features again.'
+          : 'This user will lose access until an administrator activates the account again.'}
+        confirmLabel={pendingUserChange?.nextActive ? 'Activate account' : 'Deactivate account'}
+        cancelLabel="Keep current status"
+        loading={updatingUser}
+        onConfirm={confirmToggleUser}
+        onCancel={() => setPendingUserChange(null)}
+      />
     </div>
   );
 }
