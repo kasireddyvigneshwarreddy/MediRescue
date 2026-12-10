@@ -18,14 +18,24 @@ import {
 
 export async function listDoctors(req, res, next) {
   try {
-    const { search = '', specialization = '', hospitalId = '', availableOnly = 'false' } = req.query;
+    const { search = '', specialization = '', hospitalId = '', availableOnly = 'false', minExperience = '0', sortBy = 'rating' } = req.query;
     const parsedHospitalId = hospitalId ? parsePositiveInt(hospitalId) : null;
+    const parsedExperience = Number(minExperience);
+    if (!Number.isInteger(parsedExperience) || parsedExperience < 0 || parsedExperience > 70) {
+      throw new ApiError(400, 'minExperience must be a whole number between 0 and 70.');
+    }
+    if (!['rating', 'fee', 'experience'].includes(String(sortBy))) {
+      throw new ApiError(400, 'sortBy must be rating, fee, or experience.');
+    }
+    if (hospitalId && !parsedHospitalId) throw new ApiError(400, 'Invalid hospitalId filter.');
 
     const doctors = await findDoctors({
       search: String(search).trim(),
       specialization: String(specialization).trim(),
       hospitalId: parsedHospitalId,
       availableOnly: availableOnly === 'true',
+      minExperience: parsedExperience,
+      sortBy: String(sortBy),
     });
 
     res.status(200).json({
