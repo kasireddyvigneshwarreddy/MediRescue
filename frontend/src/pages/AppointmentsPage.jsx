@@ -14,6 +14,7 @@ import { appointmentService } from '../services/appointmentService';
 import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
+import { filterAppointmentsByStatus } from '../utils/appointmentHistory';
 
 import { getLocalIsoDate } from '../utils/date';
 
@@ -40,6 +41,7 @@ export default function AppointmentsPage() {
   const [reason, setReason] = useState('');
 
   const [myAppointments, setMyAppointments] = useState([]);
+  const [historyStatus, setHistoryStatus] = useState('all');
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -88,6 +90,11 @@ export default function AppointmentsPage() {
     if (!hospitalId) return doctors;
     return doctors.filter((d) => String(d.hospital_id) === String(hospitalId));
   }, [doctors, hospitalId]);
+
+  const filteredMyAppointments = useMemo(
+    () => filterAppointmentsByStatus(myAppointments, historyStatus),
+    [myAppointments, historyStatus]
+  );
 
   const selectedDoctor = useMemo(
     () => doctors.find((d) => String(d.id) === String(doctorId)) || null,
@@ -392,6 +399,19 @@ export default function AppointmentsPage() {
                 <Calendar size={22} color="#1677D2" /> Your Appointment History
               </h2>
 
+              {isAuthenticated && myAppointments.length > 0 && (
+                <div className="form-group" style={{ maxWidth: 240, marginBottom: '1rem' }}>
+                  <label className="form-label" htmlFor="history-status-filter">Filter by status</label>
+                  <select id="history-status-filter" className="form-control" value={historyStatus}
+                    onChange={(event) => setHistoryStatus(event.target.value)}>
+                    <option value="all">All appointments</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+              )}
               {!isAuthenticated ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
                   <p>Sign in to view, track, or cancel your scheduled appointments.</p>
@@ -404,13 +424,13 @@ export default function AppointmentsPage() {
                   <div className="spinner" />
                   <p>Loading appointments...</p>
                 </div>
-              ) : myAppointments.length === 0 ? (
+              ) : filteredMyAppointments.length === 0 ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-                  No appointments booked yet. Use the booking form to schedule your first consultation.
+                  {myAppointments.length === 0 ? 'No appointments booked yet. Use the booking form to schedule your first consultation.' : 'No appointments match this status filter.'}
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                  {myAppointments.map((appt) => (
+                  {filteredMyAppointments.map((appt) => (
                     <div
                       key={appt.id}
                       style={{
