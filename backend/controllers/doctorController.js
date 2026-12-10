@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { replaceDoctorAvailability } from '../models/doctorAvailabilityModel.js';
 import { validateAvailabilityWindows } from '../utils/availability.js';
 import { getDoctorProfileValidationError, isValidEmail, isValidIsoDate, parsePositiveInt } from '../utils/validators.js';
@@ -9,6 +10,7 @@ import {
   findDoctorById,
   findDoctorByUserId,
   findDoctors,
+  findDoctorsPage,
   getDoctorAvailabilityWindows,
   getSpecializations,
   updateDoctor as updateDoctorRecord,
@@ -31,19 +33,27 @@ export async function listDoctors(req, res, next) {
     }
     if (hospitalId && !parsedHospitalId) throw new ApiError(400, 'Invalid hospitalId filter.');
 
-    const doctors = await findDoctors({
-      search: String(search).trim(),
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await findDoctorsPage({
+      search: String(search).trim().slice(0, 120),
       specialization: String(specialization).trim(),
       hospitalId: parsedHospitalId,
       availableOnly: availableOnly === 'true',
       minExperience: parsedExperience,
       sortBy: String(sortBy),
+      limit: pagination.limit,
+      offset: pagination.offset,
     });
 
     res.status(200).json({
       success: true,
-      count: doctors.length,
-      data: doctors,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);

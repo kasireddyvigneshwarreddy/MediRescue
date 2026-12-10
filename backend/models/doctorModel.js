@@ -168,3 +168,49 @@ export async function deleteDoctor(id) {
   const result = await query('DELETE FROM doctors WHERE id = $1 RETURNING id, full_name', [id]);
   return result.rows[0] || null;
 }
+
+export async function findDoctorsPage({ search = '', specialization = '', hospitalId = null, availableOnly = false, minExperience = 0, sortBy = 'rating', limit = 100, offset = 0 } = {}) {
+  const conditions = [];
+  const params = [];
+  if (search) {
+    params.push(`%${search}%`);
+    conditions.push(`(d.full_name ILIKE $${params.length} OR d.specialization ILIKE $${params.length} OR h.name ILIKE $${params.length})`);
+  }
+  if (specialization) {
+    params.push(specialization);
+    conditions.push(`LOWER(d.specialization) = LOWER($${params.length})`);
+  }
+  if (hospitalId) {
+    params.push(hospitalId);
+    conditions.push(`d.hospital_id = $${params.length}`);
+  }
+  if (availableOnly) conditions.push('d.is_available = TRUE');
+  if (minExperience > 0) {
+    params.push(minExperience);
+    conditions.push(`d.experience_years >= $${params.length}`);
+  }
+  const sortOptions = {
+    rating: 'd.rating DESC, d.full_name ASC',
+    fee: 'd.consultation_fee ASC, d.rating DESC',
+    experience: 'd.experience_years DESC, d.rating DESC',
+  };
+  const orderBy = sortOptions[sortBy] || sortOptions.rating;
+  const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const countResult = await query(
+    `SELECT COUNT(*)::INTEGER AS total
+     FROM doctors d JOIN hospitals h ON h.id = d.hospital_id
+     ${whereClause}`,
+    params
+  );
+  const pageParams = [...params, limit, offset];
+  const result = await query(
+    `SELECT d.*, h.name AS hospital_name, h.city AS hospital_city, h.address AS hospital_address
+     FROM doctors d
+     JOIN hospitals h ON h.id = d.hospital_id
+     ${whereClause}
+     ORDER BY ${orderBy}
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
+  );
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
+}
