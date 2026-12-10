@@ -121,3 +121,17 @@ CREATE INDEX IF NOT EXISTS idx_doctors_hospital ON doctors (hospital_id);
 CREATE INDEX IF NOT EXISTS idx_doctors_specialization ON doctors (specialization);
 CREATE INDEX IF NOT EXISTS idx_appointments_patient ON appointments (patient_id);
 CREATE INDEX IF NOT EXISTS idx_appointments_doctor_date ON appointments (doctor_id, appointment_date);
+
+-- Indexes for common admin queues and directory sort operations
+CREATE INDEX IF NOT EXISTS idx_appointments_status_date
+  ON appointments (status, appointment_date DESC);
+
+CREATE INDEX IF NOT EXISTS idx_contact_messages_status_created
+  ON contact_messages (status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_doctors_rating_experience
+  ON doctors (rating DESC, experience_years DESC);
+
+CREATE INDEX IF NOT EXISTS idx_hospitals_emergency_city
+  ON hospitals (city)
+  WHERE is_active = TRUE AND emergency_available = TRUE;
