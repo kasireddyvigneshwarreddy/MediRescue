@@ -34,6 +34,12 @@ api.interceptors.response.use(
 );
 
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  if (error?.response?.status === 429) {
+    const retryAfter = Number(error.response.headers?.['retry-after']);
+    return retryAfter > 0
+      ? `Too many requests. Please try again in ${retryAfter} seconds.`
+      : 'Too many requests. Please wait a moment and try again.';
+  }
   if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
     return 'The request timed out. Please try again.';
   }
