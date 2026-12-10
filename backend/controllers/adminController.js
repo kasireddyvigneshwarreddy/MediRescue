@@ -1,7 +1,7 @@
 import { query } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
-import { parsePositiveInt } from '../utils/validators.js';
 import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
+import { parsePositiveInt } from '../utils/validators.js';
 import { listAllUsers, setUserActiveStatus } from '../models/userModel.js';
 import { listContactMessages as listContactRecords, updateContactMessageStatus } from '../models/contactModel.js';
 
@@ -43,14 +43,22 @@ export async function getAdminStats(_req, res, next) {
 export async function listUsers(req, res, next) {
   try {
     const { search = '', role = '' } = req.query;
-    const users = await listAllUsers({
-      search: String(search).trim(),
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await listAllUsers({
+      search: String(search).trim().slice(0, 120),
       role: String(role).trim(),
+      limit: pagination.limit,
+      offset: pagination.offset,
     });
     res.status(200).json({
       success: true,
-      count: users.length,
-      data: users,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);
