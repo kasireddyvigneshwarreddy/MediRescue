@@ -13,7 +13,7 @@ describe('CharacterCounter', () => {
   it('handles an empty value and a full limit', () => {
     const { rerender } = render(<CharacterCounter value="" maxLength={120} />);
     expect(screen.getByText('0 / 120 characters')).toBeInTheDocument();
-    rerender(<CharacterCounter value="x".repeat(120) maxLength={120} />);
+    rerender(<CharacterCounter value={'x'.repeat(120)} maxLength={120} />);
     expect(screen.getByText('120 / 120 characters')).toBeInTheDocument();
   });
 });
