@@ -18,6 +18,7 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { downloadCsv } from '../utils/csv';
 import { getLocalIsoDate } from '../utils/date';
+import Pagination from '../components/Pagination';
 
 export default function PatientDashboardPage() {
   const { refreshUser } = useAuth();
@@ -26,6 +27,8 @@ export default function PatientDashboardPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -56,8 +59,9 @@ export default function PatientDashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await patientService.getDashboard();
+      const data = await patientService.getDashboard({ page, pageSize: 20, status: statusFilter, dateFrom, dateTo });
       setDashboard(data);
+      setPagination(data.pagination || null);
       const p = data.profile;
       setProfileForm({
         fullName: p.full_name || '',
@@ -77,7 +81,11 @@ export default function PatientDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, statusFilter, dateFrom, dateTo]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, dateFrom, dateTo]);
 
   useEffect(() => {
     loadDashboard();
@@ -319,6 +327,15 @@ export default function PatientDashboardPage() {
                       </tbody>
                     </table>
                   </div>
+                )}
+                {pagination && (
+                  <Pagination
+                    page={pagination.page}
+                    pageSize={pagination.pageSize}
+                    totalItems={pagination.totalItems}
+                    onPageChange={setPage}
+                    disabled={loading}
+                  />
                 )}
               </div>
             </div>

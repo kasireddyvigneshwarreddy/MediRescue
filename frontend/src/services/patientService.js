@@ -9,8 +9,8 @@ export const patientService = {
     const { data } = await api.put('/patients/me', payload);
     return data.data;
   },
-  async getDashboard() {
-    const { data } = await api.get('/patients/me/dashboard');
+  async getDashboard(params = {}) {
+    const { data } = await api.get('/patients/me/dashboard', { params });
     return data.data;
   },
   async listAll(params = {}) {
