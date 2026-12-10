@@ -10,11 +10,33 @@ export async function createContactMessage({ name, email, phone, subject, messag
   return result.rows[0];
 }
 
-export async function listContactMessages() {
-  const result = await query(
-    `SELECT * FROM contact_messages ORDER BY created_at DESC`
+export async function listContactMessages({ search = '', status = '', limit = 100, offset = 0 } = {}) {
+  const conditions = [];
+  const params = [];
+
+  if (status) {
+    params.push(status);
+    conditions.push(`status = $${params.length}`);
+  }
+  if (search) {
+    params.push(`%${search}%`);
+    conditions.push(`(name ILIKE $${params.length} OR email ILIKE $${params.length} OR subject ILIKE $${params.length} OR message ILIKE $${params.length})`);
+  }
+
+  const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const countResult = await query(
+    `SELECT COUNT(*)::INTEGER AS total FROM contact_messages ${whereClause}`,
+    params
   );
-  return result.rows;
+  const pageParams = [...params, limit, offset];
+  const result = await query(
+    `SELECT * FROM contact_messages ${whereClause}
+     ORDER BY created_at DESC
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
+  );
+
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
 }
 
 export async function updateContactMessageStatus(id, status) {

@@ -1,6 +1,7 @@
 import { query } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
 import { parsePositiveInt } from '../utils/validators.js';
+import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { listAllUsers, setUserActiveStatus } from '../models/userModel.js';
 import { listContactMessages as listContactRecords, updateContactMessageStatus } from '../models/contactModel.js';
 
@@ -86,13 +87,25 @@ export async function toggleUserStatus(req, res, next) {
   }
 }
 
-export async function listContactMessages(_req, res, next) {
+export async function listContactMessages(req, res, next) {
   try {
-    const messages = await listContactRecords();
+    const { search = '', status = '' } = req.query;
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await listContactRecords({
+      search: String(search).trim().slice(0, 120),
+      status: String(status).trim(),
+      limit: pagination.limit,
+      offset: pagination.offset,
+    });
     res.status(200).json({
       success: true,
-      count: messages.length,
-      data: messages,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);
