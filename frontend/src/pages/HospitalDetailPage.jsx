@@ -15,6 +15,7 @@ import { hospitalService } from '../services/hospitalService';
 import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
 import EmergencyCallButton from '../components/EmergencyCallButton';
+import ShareButton from '../components/ShareButton';
 
 export default function HospitalDetailPage() {
   const { id } = useParams();
@@ -73,7 +74,10 @@ export default function HospitalDetailPage() {
           </Link>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
             <div>
-              <h1>{hospital.name}</h1>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+            <h1>{hospital.name}</h1>
+            <ShareButton title={hospital.name} text={`Hospital information for ${hospital.name} on MediRescue.`} />
+          </div>
               <p>
                 {hospital.address}, {hospital.city}, {hospital.state} {hospital.pincode || ''}
               </p>
