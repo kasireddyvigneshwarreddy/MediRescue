@@ -17,6 +17,7 @@ import {
 } from '../models/doctorModel.js';
 import {
   findAppointmentsByDoctorId,
+  findAppointmentsByDoctorIdPage,
   getBookedSlotsForDoctorDate,
 } from '../models/appointmentModel.js';
 
@@ -233,22 +234,37 @@ export async function getDoctorDashboard(req, res, next) {
       throw new ApiError(404, 'Doctor profile linked to this account was not found.');
     }
 
-    const appointments = await findAppointmentsByDoctorId(doctor.id);
+    const allAppointments = await findAppointmentsByDoctorId(doctor.id);
     const todayIso = new Date().toISOString().slice(0, 10);
-
     const stats = {
-      total: appointments.length,
-      upcoming: appointments.filter((a) => ['pending', 'confirmed'].includes(a.status) && String(a.appointment_date).slice(0, 10) >= todayIso).length,
-      completed: appointments.filter((a) => a.status === 'completed').length,
-      cancelled: appointments.filter((a) => a.status === 'cancelled').length,
+      total: allAppointments.length,
+      upcoming: allAppointments.filter((a) => ['pending', 'confirmed'].includes(a.status) && String(a.appointment_date).slice(0, 10) >= todayIso).length,
+      completed: allAppointments.filter((a) => a.status === 'completed').length,
+      cancelled: allAppointments.filter((a) => a.status === 'cancelled').length,
     };
+
+    const { status = '', search = '', dateFrom = '', dateTo = '' } = req.query;
+    const pagination = parsePagination(req.query, { defaultPageSize: 20, maxPageSize: 100 });
+    const result = await findAppointmentsByDoctorIdPage(doctor.id, {
+      status: String(status).trim(),
+      search: String(search).trim().slice(0, 120),
+      dateFrom: String(dateFrom).trim(),
+      dateTo: String(dateTo).trim(),
+      limit: pagination.limit,
+      offset: pagination.offset,
+    });
 
     res.status(200).json({
       success: true,
       data: {
         doctor,
         stats,
-        appointments,
+        appointments: result.rows,
+        pagination: buildPaginationMetadata({
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          totalItems: result.total,
+        }),
       },
     });
   } catch (err) {

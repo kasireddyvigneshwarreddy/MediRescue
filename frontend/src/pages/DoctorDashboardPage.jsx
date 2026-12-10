@@ -6,6 +6,7 @@ import { getErrorMessage } from '../services/api';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { getLocalIsoDate } from '../utils/date';
+import Pagination from '../components/Pagination';
 
 export default function DoctorDashboardPage() {
   const [data, setData] = useState(null);
@@ -16,19 +17,26 @@ export default function DoctorDashboardPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const res = await doctorService.getDoctorDashboard();
+      const res = await doctorService.getDoctorDashboard({ page, pageSize: 20, search: searchTerm.trim(), status: statusFilter, dateFrom, dateTo });
       setData(res);
+      setPagination(res.pagination || null);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to load doctor workspace.'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, searchTerm, statusFilter, dateFrom, dateTo]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, statusFilter, dateFrom, dateTo]);
 
   useEffect(() => {
     loadDashboard();
@@ -167,6 +175,15 @@ export default function DoctorDashboardPage() {
                     </tbody>
                   </table>
                 </div>
+              )}
+              {pagination && (
+                <Pagination
+                  page={pagination.page}
+                  pageSize={pagination.pageSize}
+                  totalItems={pagination.totalItems}
+                  onPageChange={setPage}
+                  disabled={loading}
+                />
               )}
             </div>
           </div>
