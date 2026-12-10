@@ -7,7 +7,7 @@ describe('CSV export utility', () => {
   });
 
   it('neutralizes spreadsheet formula prefixes', () => {
-    expect(escapeCsvCell('=HYPERLINK("https://bad.example")')).toContain(''=');
+    expect(escapeCsvCell('=HYPERLINK("https://bad.example")')).toContain("'=");
     expect(escapeCsvCell('  @SUM(A1:A2)')).toContain("'  @");
     expect(escapeCsvCell('-12')).toContain("'-12");
   });
