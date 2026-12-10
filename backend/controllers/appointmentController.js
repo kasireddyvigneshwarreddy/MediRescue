@@ -8,6 +8,7 @@ import {
   isFutureOrTodayDate,
   isValidEmail,
   isValidPhone,
+  isValidTimeSlot,
   parsePositiveInt,
 } from '../utils/validators.js';
 import { findDoctorById, findDoctorByUserId, getDoctorAvailabilityWindows } from '../models/doctorModel.js';
