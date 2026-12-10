@@ -423,3 +423,23 @@ textarea {
     transform: rotate(360deg);
   }
 }
+
+/* Keyboard skip navigation */
+.skip-link {
+  position: absolute;
+  z-index: 10000;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform var(--transition-fast);
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--color-warning);
+  outline-offset: 2px;
+}
