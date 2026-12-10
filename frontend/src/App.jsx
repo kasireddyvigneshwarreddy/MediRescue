@@ -19,6 +19,7 @@ import RegisterPage from './pages/RegisterPage';
 import PatientDashboardPage from './pages/PatientDashboardPage';
 import DoctorDashboardPage from './pages/DoctorDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export function AppRoutes() {
   return (
@@ -63,7 +64,7 @@ export function AppRoutes() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </MainLayout>
   );
