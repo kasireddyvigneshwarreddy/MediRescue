@@ -14,8 +14,7 @@ import { appointmentService } from '../services/appointmentService';
 import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
-import { filterAppointmentsByStatus } from '../utils/appointmentHistory';
-import { sortAppointmentsByDate } from '../utils/appointmentSorting';
+import CopyButton from '../components/CopyButton';
 
 import { getLocalIsoDate } from '../utils/date';
 
@@ -42,8 +41,6 @@ export default function AppointmentsPage() {
   const [reason, setReason] = useState('');
 
   const [myAppointments, setMyAppointments] = useState([]);
-  const [historyStatus, setHistoryStatus] = useState('all');
-  const [historySort, setHistorySort] = useState('newest');
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -92,11 +89,6 @@ export default function AppointmentsPage() {
     if (!hospitalId) return doctors;
     return doctors.filter((d) => String(d.hospital_id) === String(hospitalId));
   }, [doctors, hospitalId]);
-
-  const filteredMyAppointments = useMemo(
-    () => sortAppointmentsByDate(filterAppointmentsByStatus(myAppointments, historyStatus), historySort),
-    [myAppointments, historyStatus, historySort]
-  );
 
   const selectedDoctor = useMemo(
     () => doctors.find((d) => String(d.id) === String(doctorId)) || null,
@@ -401,24 +393,6 @@ export default function AppointmentsPage() {
                 <Calendar size={22} color="#1677D2" /> Your Appointment History
               </h2>
 
-              {isAuthenticated && myAppointments.length > 0 && (
-                <div className="form-group" style={{ maxWidth: 240, marginBottom: '1rem' }}>
-                  <label className="form-label" htmlFor="history-status-filter">Filter by status</label>
-                  <select id="history-status-filter" className="form-control" value={historyStatus}
-                    onChange={(event) => setHistoryStatus(event.target.value)}>
-                    <option value="all">All appointments</option>
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                  <label className="form-label" htmlFor="history-sort">Sort by date</label>
-                  <select id="history-sort" className="form-control" value={historySort} onChange={(event) => setHistorySort(event.target.value)}>
-                    <option value="newest">Newest first</option>
-                    <option value="oldest">Oldest first</option>
-                  </select>
-                </div>
-              )}
               {!isAuthenticated ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
                   <p>Sign in to view, track, or cancel your scheduled appointments.</p>
@@ -431,13 +405,13 @@ export default function AppointmentsPage() {
                   <div className="spinner" />
                   <p>Loading appointments...</p>
                 </div>
-              ) : filteredMyAppointments.length === 0 ? (
+              ) : myAppointments.length === 0 ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-                  {myAppointments.length === 0 ? 'No appointments booked yet. Use the booking form to schedule your first consultation.' : 'No appointments match this status filter.'}
+                  No appointments booked yet. Use the booking form to schedule your first consultation.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                  {filteredMyAppointments.map((appt) => (
+                  {myAppointments.map((appt) => (
                     <div
                       key={appt.id}
                       style={{
@@ -463,6 +437,10 @@ export default function AppointmentsPage() {
                       <div style={{ fontSize: '0.86rem', color: 'var(--color-text-secondary)', marginBottom: '0.5rem' }}>
                         <strong>Date:</strong> {String(appt.appointment_date).slice(0, 10)} at{' '}
                         <strong>{appt.time_slot}</strong>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem', fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
+                        Appointment reference: #{appt.id}
+                        <CopyButton value={String(appt.id)} label={`Copy appointment reference ${appt.id}`} />
                       </div>
                       <div style={{ fontSize: '0.86rem', color: 'var(--color-text-muted)', marginBottom: '0.7rem' }}>
                         <strong>Reason:</strong> {appt.reason}
