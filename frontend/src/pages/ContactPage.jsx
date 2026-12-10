@@ -12,6 +12,7 @@ export default function ContactPage() {
     phone: '',
     subject: '',
     message: '',
+    website: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -56,9 +57,10 @@ export default function ContactPage() {
         phone: form.phone.trim(),
         subject: form.subject.trim(),
         message: form.message.trim(),
+        website: form.website,
       });
       setSuccess(response.message || 'Your message has been submitted.');
-      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setForm({ name: '', email: '', phone: '', subject: '', message: '', website: '' });
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to send your message right now.'));
     } finally {
@@ -137,6 +139,10 @@ export default function ContactPage() {
               )}
 
               <form onSubmit={handleSubmit} noValidate>
+                <div aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
+                  <label htmlFor="contact-website">Leave this field empty</label>
+                  <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={handleChange} />
+                </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-name">Full Name</label>
                   <input id="contact-name" name="name" type="text" className="form-control"

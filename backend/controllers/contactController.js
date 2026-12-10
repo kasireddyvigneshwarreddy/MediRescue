@@ -1,6 +1,7 @@
 import { ApiError } from '../utils/ApiError.js';
 import { isValidEmail, isValidPhone } from '../utils/validators.js';
 import { createContactMessage } from '../models/contactModel.js';
+import { isHoneypotTriggered } from '../utils/spamProtection.js';
 
 const CONTACT_LIMITS = {
   name: 120,
@@ -12,7 +13,10 @@ const CONTACT_LIMITS = {
 
 export async function submitContactMessage(req, res, next) {
   try {
-    const { name, email, phone, subject, message } = req.body;
+    const { name, email, phone, subject, message, website } = req.body;
+    if (isHoneypotTriggered(website)) {
+      return res.status(200).json({ success: true, message: 'Thank you for contacting MediRescue.' });
+    }
     const values = { name, email, phone, subject, message };
 
     for (const [field, limit] of Object.entries(CONTACT_LIMITS)) {
