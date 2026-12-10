@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone, PhoneCall, Send } from 'lucide-react';
 import { contactService } from '../services/patientService';
 import { getErrorMessage } from '../services/api';
+import CharacterCounter from '../components/CharacterCounter';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -156,13 +157,15 @@ export default function ContactPage() {
                   <label className="form-label" htmlFor="contact-subject">Subject</label>
                   <input id="contact-subject" name="subject" type="text" className="form-control"
                     placeholder="How can we help?" value={form.subject} onChange={handleChange}
-                    maxLength={120} required />
+                    maxLength={120} aria-describedby="contact-subject-count" required />
+                  <CharacterCounter id="contact-subject-count" value={form.subject} maxLength={120} />
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-message">Message</label>
                   <textarea id="contact-message" name="message" rows={4} className="form-control"
                     placeholder="Write your question or feedback..." value={form.message}
-                    onChange={handleChange} maxLength={2000} required />
+                    onChange={handleChange} maxLength={2000} aria-describedby="contact-message-count" required />
+                  <CharacterCounter id="contact-message-count" value={form.message} maxLength={2000} />
                 </div>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
                   <Send size={16} />
