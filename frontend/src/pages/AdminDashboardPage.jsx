@@ -61,6 +61,7 @@ export default function AdminDashboardPage() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [apptStatusFilter, setApptStatusFilter] = useState('');
+  const [messageStatusFilter, setMessageStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -287,6 +288,11 @@ export default function AdminDashboardPage() {
       p.email.toLowerCase().includes(q) ||
       (p.city || '').toLowerCase().includes(q)
   );
+  const filteredMessages = messages.filter((m) => {
+    const matchesStatus = !messageStatusFilter || m.status === messageStatusFilter;
+    const matchesSearch = !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q) || m.message.toLowerCase().includes(q);
+    return matchesStatus && matchesSearch;
+  });
   const filteredAppointments = appointments.filter((a) => {
     const matchesStatus = !apptStatusFilter || a.status === apptStatusFilter;
     const matchesSearch =
@@ -671,9 +677,17 @@ export default function AdminDashboardPage() {
           {tab === 'messages' && (
             <div className="card">
               <div className="card-body">
-                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Contact Inquiries</h2>
-                {messages.length === 0 ? (
-                  <p style={{ color: 'var(--color-text-secondary)' }}>No contact messages recorded yet.</p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '1rem' }}>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Contact Inquiries</h2>
+                  <select className="form-control" style={{ maxWidth: 190 }} aria-label="Filter contact messages by status" value={messageStatusFilter} onChange={(e) => setMessageStatusFilter(e.target.value)}>
+                    <option value="">All statuses</option>
+                    <option value="new">New</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </div>
+                {filteredMessages.length === 0 ? (
+                  <p style={{ color: 'var(--color-text-secondary)' }}>No contact messages match these filters.</p>
                 ) : (
                   <div className="table-wrap">
                     <table className="data-table">
@@ -688,7 +702,7 @@ export default function AdminDashboardPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {messages.map((m) => (
+                        {filteredMessages.map((m) => (
                           <tr key={m.id}>
                             <td>
                               <strong>{m.name}</strong>
