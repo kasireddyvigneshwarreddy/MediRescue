@@ -28,11 +28,11 @@ export default function ContactPage() {
       setError('Please enter a name between 2 and 120 characters.');
       return;
     }
-    if (form.email.trim().length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) {
+    if (form.email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setError('Please enter a valid email address (maximum 254 characters).');
       return;
     }
-    if (form.phone.trim() && !/^[+\\d][\\d\\s-]{7,20}$/.test(form.phone.trim())) {
+    if (form.phone.trim() && !/^[+\\d][\\d\s-]{7,20}$/.test(form.phone.trim())) {
       setError('Please enter a valid phone number or leave the field empty.');
       return;
     }
