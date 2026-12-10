@@ -15,6 +15,7 @@ import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
 import CopyButton from '../components/CopyButton';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 import { getLocalIsoDate } from '../utils/date';
 
@@ -45,6 +46,8 @@ export default function AppointmentsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [appointmentToCancel, setAppointmentToCancel] = useState(null);
+  const [cancellingAppointment, setCancellingAppointment] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -178,15 +181,20 @@ export default function AppointmentsPage() {
     }
   };
 
-  const handleCancel = async (id) => {
+  const handleCancel = async () => {
+    if (!appointmentToCancel) return;
     setError('');
     setSuccess('');
+    setCancellingAppointment(true);
     try {
-      await appointmentService.cancel(id, 'Cancelled via Appointments page');
+      await appointmentService.cancel(appointmentToCancel, 'Cancelled via Appointments page');
       setSuccess('Appointment cancelled successfully.');
+      setAppointmentToCancel(null);
       await Promise.all([fetchSlots(), loadMyAppointments()]);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to cancel appointment.'));
+    } finally {
+      setCancellingAppointment(false);
     }
   };
 
@@ -449,7 +457,7 @@ export default function AppointmentsPage() {
                       {['pending', 'confirmed'].includes(appt.status) && (
                         <button
                           type="button"
-                          onClick={() => handleCancel(appt.id)}
+                          onClick={() => setAppointmentToCancel(appt.id)}
                           className="btn btn-danger btn-sm"
                         >
                           <XCircle size={14} /> Cancel Appointment
@@ -463,6 +471,16 @@ export default function AppointmentsPage() {
           </div>
         </div>
       </section>
+      <ConfirmDialog
+        open={Boolean(appointmentToCancel)}
+        title="Cancel this appointment?"
+        description="This will release the selected time slot. You can book another available time later."
+        confirmLabel="Cancel appointment"
+        cancelLabel="Keep appointment"
+        loading={cancellingAppointment}
+        onConfirm={handleCancel}
+        onCancel={() => setAppointmentToCancel(null)}
+      />
     </div>
   );
 }
