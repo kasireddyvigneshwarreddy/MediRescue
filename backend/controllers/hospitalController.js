@@ -1,5 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
-import { normalizeFacilities, parsePositiveInt } from '../utils/validators.js';
+import { getHospitalProfileValidationError, normalizeFacilities, parsePositiveInt } from '../utils/validators.js';
 import {
   createHospital as createHospitalRecord,
   deleteHospital as deleteHospitalRecord,
@@ -70,6 +70,8 @@ export async function getHospitalById(req, res, next) {
 
 export async function createHospital(req, res, next) {
   try {
+    const validationError = getHospitalProfileValidationError(req.body);
+    if (validationError) throw new ApiError(400, validationError);
     const {
       name,
       description,
@@ -127,6 +129,8 @@ export async function updateHospital(req, res, next) {
       throw new ApiError(400, 'Invalid hospital ID.');
     }
 
+    const validationError = getHospitalProfileValidationError(req.body, { partial: true });
+    if (validationError) throw new ApiError(400, validationError);
     const payload = { ...req.body };
     if (payload.facilities !== undefined) {
       payload.facilities = normalizeFacilities(payload.facilities);

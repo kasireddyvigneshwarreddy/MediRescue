@@ -119,3 +119,36 @@ export function getDoctorProfileValidationError(payload = {}, { partial = false 
   if (payload.bio !== undefined && String(payload.bio).length > 3000) return 'Doctor bio must be 3000 characters or fewer.';
   return null;
 }
+
+export function getHospitalProfileValidationError(payload = {}, { partial = false } = {}) {
+  const required = ['name', 'description', 'address', 'city', 'state', 'phone'];
+  if (!partial) {
+    for (const field of required) {
+      if (payload[field] == null || String(payload[field]).trim() === '') return `${field} is required.`;
+    }
+  }
+  const limits = { name: 180, description: 3000, address: 500, city: 80, state: 80, pincode: 15, openingHours: 120 };
+  for (const [field, limit] of Object.entries(limits)) {
+    if (payload[field] != null && String(payload[field]).trim().length > limit) return `${field} must be ${limit} characters or fewer.`;
+  }
+  for (const field of ['name', 'city', 'state']) {
+    if (payload[field] !== undefined && String(payload[field]).trim().length < 2) return `${field} must contain at least 2 characters.`;
+  }
+  if (payload.phone && !isValidPhone(payload.phone)) return 'Please enter a valid hospital phone number.';
+  if (payload.emergencyPhone && !isValidPhone(payload.emergencyPhone)) return 'Please enter a valid emergency phone number.';
+  if (payload.email && !isValidEmail(payload.email)) return 'Please enter a valid hospital email address.';
+  if (payload.pincode && !/^[A-Za-z0-9 -]{3,15}$/.test(String(payload.pincode).trim())) return 'Please enter a valid postal code.';
+  if (payload.bedCapacity !== undefined) {
+    const capacity = Number(payload.bedCapacity);
+    if (!Number.isInteger(capacity) || capacity < 0 || capacity > 100000) return 'Bed capacity must be a whole number between 0 and 100000.';
+  }
+  if (payload.rating !== undefined) {
+    const rating = Number(payload.rating);
+    if (!Number.isFinite(rating) || rating < 0 || rating > 5) return 'Hospital rating must be between 0 and 5.';
+  }
+  if (payload.facilities !== undefined) {
+    const facilities = normalizeFacilities(payload.facilities);
+    if (facilities.length > 50 || facilities.some((facility) => facility.length > 80)) return 'Provide at most 50 facilities, each 80 characters or fewer.';
+  }
+  return null;
+}
