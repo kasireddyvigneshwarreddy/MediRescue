@@ -35,7 +35,7 @@ function createMockPool() {
   const bookedSlots = ['10:00'];
 
   const mockQuery = async (sql, params = []) => {
-    const normalized = sql.replace(/\s+/g, ' ').trim();
+    const normalized = sql.replace(/\\s+/g, ' ').trim();
     if (normalized.startsWith('SELECT NOW()')) return { rows: [{ server_time: new Date().toISOString() }] };
     if (normalized.includes('FROM users WHERE LOWER(email)')) {
       if (String(params[0]).toLowerCase() === 'ananya@test.dev') {
