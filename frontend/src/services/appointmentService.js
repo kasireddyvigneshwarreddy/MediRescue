@@ -13,6 +13,10 @@ export const appointmentService = {
     const { data } = await api.get('/appointments', { params });
     return data.data;
   },
+  async listAllPage(params = {}) {
+    const { data } = await api.get('/appointments', { params });
+    return data;
+  },
   async cancel(id, notes = '') {
     const { data } = await api.patch(`/appointments/${id}/cancel`, { notes });
     return data.data;
