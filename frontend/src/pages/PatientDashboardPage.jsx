@@ -18,8 +18,9 @@ import { useAuth } from '../hooks/useAuth';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { downloadCsv } from '../utils/csv';
-import { getLocalIsoDate, formatDate, formatTime } from '../utils/date';
+import { getLocalIsoDate } from '../utils/date';
 import Pagination from '../components/Pagination';
+import EmergencyCallButton from '../components/EmergencyCallButton';
 import LoadingState from '../components/LoadingState';
 
 export default function PatientDashboardPage() {
@@ -226,6 +227,34 @@ export default function PatientDashboardPage() {
             <StatCard icon={XCircle} label="Cancelled Visits" value={stats.cancelled} tone="red" />
           </div>
 
+          <section className="card" style={{ marginBottom: '1.5rem' }} aria-label="Emergency contact">
+            <div className="card-body" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h2 style={{ fontSize: '1.05rem', marginBottom: '0.3rem' }}>Emergency Contact</h2>
+                {profile?.emergency_contact_name || profile?.emergency_contact_phone ? (
+                  <>
+                    <strong>{profile.emergency_contact_name || 'Saved contact'}</strong>
+                    <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem' }}>
+                      {profile.emergency_contact_phone || 'No phone number saved'}
+                    </div>
+                  </>
+                ) : (
+                  <p style={{ color: 'var(--color-text-secondary)', margin: 0 }}>
+                    Add a trusted contact so their details are easy to find when needed.
+                  </p>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+                {profile?.emergency_contact_phone && (
+                  <EmergencyCallButton phone={profile.emergency_contact_phone} label="Call contact" className="btn btn-danger btn-sm" />
+                )}
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveTab('profile')}>
+                  {profile?.emergency_contact_name || profile?.emergency_contact_phone ? 'Edit contact' : 'Add contact'}
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* Dashboard Tabs */}
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
             <button
@@ -316,9 +345,9 @@ export default function PatientDashboardPage() {
                               </div>
                             </td>
                             <td>
-                              <strong>{formatDate(appt.appointment_date)}</strong>
+                              <strong>{String(appt.appointment_date).slice(0, 10)}</strong>
                               <div style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-                                {formatTime(appt.time_slot)}
+                                {appt.time_slot}
                               </div>
                             </td>
                             <td style={{ maxWidth: 240 }}>{appt.reason}</td>
