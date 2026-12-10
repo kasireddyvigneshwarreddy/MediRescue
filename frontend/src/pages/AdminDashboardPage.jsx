@@ -77,6 +77,8 @@ export default function AdminDashboardPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [apptStatusFilter, setApptStatusFilter] = useState('');
   const [messageStatusFilter, setMessageStatusFilter] = useState('');
+  const [messageDateFrom, setMessageDateFrom] = useState('');
+  const [messageDateTo, setMessageDateTo] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -106,7 +108,7 @@ export default function AdminDashboardPage() {
         doctorService.list(),
         patientService.listAllPage({ page: patientPage, pageSize: 20, search: searchTerm.trim() }),
         appointmentService.listAllPage({ page: appointmentPage, pageSize: 20, search: searchTerm.trim(), status: apptStatusFilter }),
-        adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter }),
+        adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter, dateFrom: messageDateFrom, dateTo: messageDateTo }),
         adminService.listUsersPage({ page: userPage, pageSize: 20, search: searchTerm.trim() }),
       ]);
       setStats(statsData.summary);
@@ -126,13 +128,13 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [messagePage, searchTerm, messageStatusFilter, patientPage, appointmentPage, apptStatusFilter, userPage]);
+  }, [messagePage, searchTerm, messageStatusFilter, messageDateFrom, messageDateTo, patientPage, appointmentPage, apptStatusFilter, userPage]);
 
   useEffect(() => {
     setMessagePage(1);
     setPatientPage(1);
     setUserPage(1);
-  }, [searchTerm, messageStatusFilter]);
+  }, [searchTerm, messageStatusFilter, messageDateFrom, messageDateTo]);
 
   useEffect(() => {
     setAppointmentPage(1);
@@ -852,6 +854,8 @@ export default function AdminDashboardPage() {
                     <option value="reviewed">Reviewed</option>
                     <option value="resolved">Resolved</option>
                   </select>
+                  <input type="date" className="form-control" aria-label="Contact messages received from" value={messageDateFrom} onChange={(e) => setMessageDateFrom(e.target.value)} />
+                  <input type="date" className="form-control" aria-label="Contact messages received through" value={messageDateTo} onChange={(e) => setMessageDateTo(e.target.value)} />
                 </div>
                 {filteredMessages.length === 0 ? (
                   <p style={{ color: 'var(--color-text-secondary)' }}>No contact messages match these filters.</p>
