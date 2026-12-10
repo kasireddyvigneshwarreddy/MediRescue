@@ -18,7 +18,7 @@ import { useAuth } from '../hooks/useAuth';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { downloadCsv } from '../utils/csv';
-import { getLocalIsoDate } from '../utils/date';
+import { getLocalIsoDate, formatDate, formatTime } from '../utils/date';
 import Pagination from '../components/Pagination';
 import LoadingState from '../components/LoadingState';
 
@@ -316,9 +316,9 @@ export default function PatientDashboardPage() {
                               </div>
                             </td>
                             <td>
-                              <strong>{String(appt.appointment_date).slice(0, 10)}</strong>
+                              <strong>{formatDate(appt.appointment_date)}</strong>
                               <div style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-                                {appt.time_slot}
+                                {formatTime(appt.time_slot)}
                               </div>
                             </td>
                             <td style={{ maxWidth: 240 }}>{appt.reason}</td>
