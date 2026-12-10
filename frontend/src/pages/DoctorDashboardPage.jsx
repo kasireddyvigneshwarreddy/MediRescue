@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, Stethoscope, XCircle } from 'lucide-react';
+import { Calendar, CalendarPlus, CheckCircle2, Clock, Stethoscope, XCircle } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
 import { appointmentService } from '../services/appointmentService';
 import { getErrorMessage } from '../services/api';
@@ -41,6 +41,23 @@ export default function DoctorDashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  const handleDownloadCalendar = async (appointmentId) => {
+    setError('');
+    try {
+      const blob = await appointmentService.getCalendar(appointmentId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `medirescue-appointment-${appointmentId}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to download the appointment calendar file.'));
+    }
+  };
 
   const handleStatusUpdate = async (appointmentId, status) => {
     setError('');
@@ -150,6 +167,11 @@ export default function DoctorDashboardPage() {
                           </td>
                           <td>
                             <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                              <button type="button" className="btn btn-outline btn-sm"
+                                onClick={() => handleDownloadCalendar(appt.id)}
+                                aria-label={`Add appointment ${appt.id} to calendar`}>
+                                <CalendarPlus size={14} /> Calendar
+                              </button>
                               {appt.status !== 'completed' && appt.status !== 'cancelled' && (
                                 <button
                                   type="button"
