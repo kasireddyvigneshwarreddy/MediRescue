@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Building2,
   Calendar,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   Mail,
@@ -300,6 +301,23 @@ export default function AdminDashboardPage() {
   };
 
   // Appointment & User actions
+  const handleDownloadCalendar = async (appointmentId) => {
+    setError('');
+    try {
+      const blob = await appointmentService.getCalendar(appointmentId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `medirescue-appointment-${appointmentId}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to download the appointment calendar file.'));
+    }
+  };
+
   const handleAppointmentStatus = async (id, nextStatus) => {
     setError('');
     setSuccess('');
@@ -784,6 +802,11 @@ export default function AdminDashboardPage() {
                               <option value="completed">Completed</option>
                               <option value="cancelled">Cancelled</option>
                             </select>
+                            <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: '0.4rem' }}
+                              onClick={() => handleDownloadCalendar(a.id)}
+                              aria-label={`Download calendar event for appointment ${a.id}`}>
+                              <CalendarPlus size={14} /> Calendar
+                            </button>
                           </td>
                         </tr>
                       ))}
