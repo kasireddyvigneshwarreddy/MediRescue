@@ -18,6 +18,8 @@ export default function DoctorsPage() {
   const [availableOnly, setAvailableOnly] = useState(
     () => searchParams.get('availableOnly') === 'true'
   );
+  const [minExperience, setMinExperience] = useState('0');
+  const [sortBy, setSortBy] = useState('rating');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,6 +32,8 @@ export default function DoctorsPage() {
         search: search.trim(),
         specialization,
         availableOnly: availableOnly ? 'true' : 'false',
+        minExperience,
+        sortBy,
       });
 
       setDoctors(data);
@@ -38,7 +42,7 @@ export default function DoctorsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, specialization, availableOnly]);
+  }, [search, specialization, availableOnly, minExperience, sortBy]);
 
   useEffect(() => {
     doctorService
@@ -67,6 +71,8 @@ export default function DoctorsPage() {
     setSearch('');
     setSpecialization('');
     setAvailableOnly(false);
+    setMinExperience('0');
+    setSortBy('rating');
     setSearchParams({});
   };
 
@@ -129,6 +135,20 @@ export default function DoctorsPage() {
                 }}
                 onReset={resetFilters}
               />
+              <div className="grid-2" style={{ marginTop: '1rem', gap: '0.85rem' }}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="doctor-min-experience">Minimum experience (years)</label>
+                  <input id="doctor-min-experience" className="form-control" type="number" min="0" max="70" value={minExperience} onChange={(e) => setMinExperience(e.target.value)} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="doctor-sort">Sort doctors by</label>
+                  <select id="doctor-sort" className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                    <option value="rating">Highest rated</option>
+                    <option value="fee">Lowest consultation fee</option>
+                    <option value="experience">Most experienced</option>
+                  </select>
+                </div>
+              </div>
 
               {activeFilters.length > 0 && (
                 <div

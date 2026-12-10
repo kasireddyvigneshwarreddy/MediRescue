@@ -1,6 +1,6 @@
 import { query } from '../config/db.js';
 
-export async function findDoctors({ search = '', specialization = '', hospitalId = null, availableOnly = false } = {}) {
+export async function findDoctors({ search = '', specialization = '', hospitalId = null, availableOnly = false, minExperience = 0, sortBy = 'rating' } = {}) {
   const conditions = [];
   const params = [];
 
@@ -19,6 +19,16 @@ export async function findDoctors({ search = '', specialization = '', hospitalId
   if (availableOnly) {
     conditions.push('d.is_available = TRUE');
   }
+  if (minExperience > 0) {
+    params.push(minExperience);
+    conditions.push(`d.experience_years >= ${params.length}`);
+  }
+  const sortOptions = {
+    rating: 'd.rating DESC, d.full_name ASC',
+    fee: 'd.consultation_fee ASC, d.rating DESC',
+    experience: 'd.experience_years DESC, d.rating DESC',
+  };
+  const orderBy = sortOptions[sortBy] || sortOptions.rating;
 
   const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const result = await query(
@@ -26,7 +36,7 @@ export async function findDoctors({ search = '', specialization = '', hospitalId
      FROM doctors d
      JOIN hospitals h ON h.id = d.hospital_id
      ${whereClause}
-     ORDER BY d.rating DESC, d.full_name ASC`,
+     ORDER BY ${orderBy}`,
     params
   );
   return result.rows;
