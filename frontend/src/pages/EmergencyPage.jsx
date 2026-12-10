@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { hospitalService } from '../services/hospitalService';
+import EmergencyCallButton from '../components/EmergencyCallButton';
 
 const HELPLINES = [
   { number: '112', label: 'National Emergency Helpline (India)', desc: 'Unified Police, Fire, and Medical Emergency' },
@@ -200,9 +201,12 @@ export default function EmergencyPage() {
                     <p style={{ fontSize: '0.88rem', marginBottom: '0.9rem' }}>
                       <strong>Emergency Desk:</strong> {h.emergency_phone || h.phone}
                     </p>
-                    <Link to={`/hospitals/${h.id}`} className="btn btn-outline btn-sm">
-                      View Hospital Details
-                    </Link>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <EmergencyCallButton phone={h.emergency_phone || h.phone} label="Call hospital desk" className="btn btn-danger btn-sm" />
+                      <Link to={`/hospitals/${h.id}`} className="btn btn-outline btn-sm">
+                        View Hospital Details
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ))}

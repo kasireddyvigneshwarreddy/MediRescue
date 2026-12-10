@@ -14,6 +14,7 @@ import {
 import { hospitalService } from '../services/hospitalService';
 import { getErrorMessage } from '../services/api';
 import DoctorCard from '../components/DoctorCard';
+import EmergencyCallButton from '../components/EmergencyCallButton';
 
 export default function HospitalDetailPage() {
   const { id } = useParams();
@@ -142,13 +143,14 @@ export default function HospitalDetailPage() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <PhoneCall size={18} color="#DC2626" style={{ marginTop: 2 }} />
                   <div>
                     <strong>Emergency Desk (Sample)</strong>
                     <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
                       {hospital.emergency_phone || hospital.phone} (In real emergencies dial 112)
                     </div>
+                    <EmergencyCallButton phone={hospital.emergency_phone || hospital.phone} label="Call hospital desk" />
                   </div>
                 </div>
 
