@@ -42,10 +42,9 @@ export async function updateUserPassword(userId, passwordHash) {
   return result.rows[0] || null;
 }
 
-export async function listAllUsers({ search = '', role = '' } = {}) {
+export async function listAllUsers({ search = '', role = '', limit = 100, offset = 0 } = {}) {
   const conditions = [];
   const params = [];
-
   if (search) {
     params.push(`%${search}%`);
     conditions.push(`(u.full_name ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
@@ -54,16 +53,21 @@ export async function listAllUsers({ search = '', role = '' } = {}) {
     params.push(role);
     conditions.push(`u.role = $${params.length}`);
   }
-
   const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const countResult = await query(
+    `SELECT COUNT(*)::INTEGER AS total FROM users u ${whereClause}`,
+    params
+  );
+  const pageParams = [...params, limit, offset];
   const result = await query(
     `SELECT u.id, u.full_name, u.email, u.phone, u.role, u.is_active, u.created_at
      FROM users u
      ${whereClause}
-     ORDER BY u.created_at DESC`,
-    params
+     ORDER BY u.created_at DESC
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
   );
-  return result.rows;
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
 }
 
 export async function setUserActiveStatus(userId, isActive) {
