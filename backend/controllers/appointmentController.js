@@ -8,6 +8,7 @@ import {
   isFutureOrTodayDate,
   isValidEmail,
   isValidPhone,
+  isValidTimeSlot,
   parsePositiveInt,
 } from '../utils/validators.js';
 import { findDoctorById, findDoctorByUserId, getDoctorAvailabilityWindows } from '../models/doctorModel.js';
@@ -51,7 +52,7 @@ export async function createAppointment(req, res, next) {
     if (!isFutureOrTodayDate(appointmentDate)) {
       throw new ApiError(400, 'Appointment date must be today or a future date (YYYY-MM-DD).');
     }
-    if (!timeSlot || !/^\d{2}:\d{2}$/.test(String(timeSlot).trim())) {
+    if (!isValidTimeSlot(timeSlot)) {
       throw new ApiError(400, 'Please select a valid appointment time slot.');
     }
     if (!patientName || String(patientName).trim().length < 2) {
