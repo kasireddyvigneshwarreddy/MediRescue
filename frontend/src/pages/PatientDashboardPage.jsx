@@ -23,6 +23,8 @@ export default function PatientDashboardPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [dashboard, setDashboard] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -155,9 +157,13 @@ export default function PatientDashboardPage() {
   }
 
   const stats = dashboard?.stats || { total: 0, upcoming: 0, completed: 0, cancelled: 0 };
-  const appointments = (dashboard?.appointments || []).filter((a) =>
-    statusFilter ? a.status === statusFilter : true
-  );
+  const appointments = (dashboard?.appointments || []).filter((a) => {
+    const appointmentDate = String(a.appointment_date).slice(0, 10);
+    const matchesStatus = !statusFilter || a.status === statusFilter;
+    const matchesStart = !dateFrom || appointmentDate >= dateFrom;
+    const matchesEnd = !dateTo || appointmentDate <= dateTo;
+    return matchesStatus && matchesStart && matchesEnd;
+  });
   const profile = dashboard?.profile;
 
   return (
@@ -225,6 +231,15 @@ export default function PatientDashboardPage() {
               <div className="card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.15rem' }}>
                   <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Appointment History</h2>
+                  <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'end' }}>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" htmlFor="patient-date-from">From</label>
+                      <input id="patient-date-from" type="date" className="form-control" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" htmlFor="patient-date-to">To</label>
+                      <input id="patient-date-to" type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} />
+                    </div>
                   <select
                     aria-label="Filter appointments by status"
                     className="form-control"
@@ -238,6 +253,8 @@ export default function PatientDashboardPage() {
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
                   </select>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setStatusFilter(''); setDateFrom(''); setDateTo(''); }}>Clear filters</button>
+                  </div>
                 </div>
 
                 {appointments.length === 0 ? (
