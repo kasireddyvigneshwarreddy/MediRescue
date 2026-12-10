@@ -5,6 +5,7 @@ import { appointmentService } from '../services/appointmentService';
 import { getErrorMessage } from '../services/api';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
+import { getLocalIsoDate } from '../utils/date';
 
 export default function DoctorDashboardPage() {
   const [data, setData] = useState(null);

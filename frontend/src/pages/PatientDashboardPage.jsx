@@ -16,6 +16,7 @@ import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
+import { getLocalIsoDate } from '../utils/date';
 
 export default function PatientDashboardPage() {
   const { refreshUser } = useAuth();
