@@ -19,6 +19,7 @@ import { getErrorMessage } from '../services/api';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { downloadCsv } from '../utils/csv';
 
 const EMPTY_HOSPITAL = {
   name: '',
@@ -679,6 +680,7 @@ export default function AdminDashboardPage() {
               <div className="card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '1rem' }}>
                   <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Contact Inquiries</h2>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadCsv('medirescue-contact-inquiries.csv', filteredMessages, ['id', 'name', 'email', 'phone', 'subject', 'message', 'status', 'created_at'])} disabled={filteredMessages.length === 0}>Export CSV</button>
                   <select className="form-control" style={{ maxWidth: 190 }} aria-label="Filter contact messages by status" value={messageStatusFilter} onChange={(e) => setMessageStatusFilter(e.target.value)}>
                     <option value="">All statuses</option>
                     <option value="new">New</option>
