@@ -3,6 +3,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  Clock,
   Mail,
   Pencil,
   Plus,
@@ -74,6 +75,10 @@ export default function AdminDashboardPage() {
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const [editingDoctorId, setEditingDoctorId] = useState(null);
   const [doctorForm, setDoctorForm] = useState(EMPTY_DOCTOR);
+  const [availabilityModalOpen, setAvailabilityModalOpen] = useState(false);
+  const [availabilityDoctor, setAvailabilityDoctor] = useState(null);
+  const [availabilityWindows, setAvailabilityWindows] = useState([]);
+  const [savingAvailability, setSavingAvailability] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -217,6 +222,40 @@ export default function AdminDashboardPage() {
       await loadAll();
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to save doctor profile.'));
+    }
+  };
+
+  const openAvailabilityEditor = async (doctor) => {
+    setError('');
+    try {
+      const profile = await doctorService.getById(doctor.id);
+      setAvailabilityDoctor(doctor);
+      setAvailabilityWindows((profile.availability || []).map((item) => ({
+        dayOfWeek: Number(item.day_of_week),
+        startTime: String(item.start_time).slice(0, 5),
+        endTime: String(item.end_time).slice(0, 5),
+        slotDurationMinutes: Number(item.slot_duration_minutes || 30),
+      })));
+      setAvailabilityModalOpen(true);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to load doctor availability.'));
+    }
+  };
+
+  const handleSaveAvailability = async (e) => {
+    e.preventDefault();
+    if (!availabilityDoctor) return;
+    setSavingAvailability(true);
+    setError('');
+    setSuccess('');
+    try {
+      await doctorService.updateAvailability(availabilityDoctor.id, availabilityWindows);
+      setSuccess(`Availability schedule updated for ${availabilityDoctor.full_name}.`);
+      setAvailabilityModalOpen(false);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to update doctor availability.'));
+    } finally {
+      setSavingAvailability(false);
     }
   };
 
@@ -543,6 +582,9 @@ export default function AdminDashboardPage() {
                           </td>
                           <td>
                             <div style={{ display: 'flex', gap: '0.45rem' }}>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => openAvailabilityEditor(d)}>
+                                <Clock size={13} /> Schedule
+                              </button>
                               <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditDoctor(d)}>
                                 <Pencil size={13} /> Edit
                               </button>
@@ -735,6 +777,54 @@ export default function AdminDashboardPage() {
           )}
         </div>
       </section>
+
+      <Modal
+        isOpen={availabilityModalOpen}
+        title={availabilityDoctor ? `Availability — ${availabilityDoctor.full_name}` : 'Doctor Availability'}
+        onClose={() => setAvailabilityModalOpen(false)}
+      >
+        <form onSubmit={handleSaveAvailability}>
+          <p style={{ color: 'var(--color-text-secondary)', marginTop: 0 }}>
+            Set weekly appointment windows. Overlapping windows and invalid times are rejected by the server.
+          </p>
+          {availabilityWindows.map((window, index) => (
+            <div key={index} className="card" style={{ marginBottom: '0.8rem', border: '1px solid var(--color-border)' }}>
+              <div className="card-body" style={{ padding: '0.85rem' }}>
+                <div className="grid-2" style={{ gap: '0.7rem' }}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor={`availability-day-${index}`}>Day</label>
+                    <select id={`availability-day-${index}`} className="form-control" value={window.dayOfWeek} onChange={(e) => setAvailabilityWindows((rows) => rows.map((row, i) => i === index ? { ...row, dayOfWeek: Number(e.target.value) } : row))}>
+                      <option value={0}>Sunday</option><option value={1}>Monday</option><option value={2}>Tuesday</option><option value={3}>Wednesday</option><option value={4}>Thursday</option><option value={5}>Friday</option><option value={6}>Saturday</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor={`availability-duration-${index}`}>Slot duration (minutes)</label>
+                    <input id={`availability-duration-${index}`} type="number" min="10" max="120" step="5" className="form-control" value={window.slotDurationMinutes} onChange={(e) => setAvailabilityWindows((rows) => rows.map((row, i) => i === index ? { ...row, slotDurationMinutes: Number(e.target.value) } : row))} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor={`availability-start-${index}`}>Start time</label>
+                    <input id={`availability-start-${index}`} type="time" className="form-control" value={window.startTime} onChange={(e) => setAvailabilityWindows((rows) => rows.map((row, i) => i === index ? { ...row, startTime: e.target.value } : row))} required />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor={`availability-end-${index}`}>End time</label>
+                    <input id={`availability-end-${index}`} type="time" className="form-control" value={window.endTime} onChange={(e) => setAvailabilityWindows((rows) => rows.map((row, i) => i === index ? { ...row, endTime: e.target.value } : row))} required />
+                  </div>
+                </div>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAvailabilityWindows((rows) => rows.filter((_, i) => i !== index))}>Remove window</button>
+              </div>
+            </div>
+          ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setAvailabilityWindows((rows) => [...rows, { dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30 }])} disabled={availabilityWindows.length >= 28}>Add time window</button>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.82rem' }}>{availabilityWindows.length} of 28 windows</span>
+          </div>
+          {availabilityWindows.length === 0 && <p className="alert alert-info">Add at least one weekly availability window before saving.</p>}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setAvailabilityModalOpen(false)}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={savingAvailability || availabilityWindows.length === 0}>{savingAvailability ? 'Saving...' : 'Save Schedule'}</button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Add/Edit Hospital Modal */}
       <Modal
