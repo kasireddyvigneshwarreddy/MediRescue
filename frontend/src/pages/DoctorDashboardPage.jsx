@@ -7,6 +7,7 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { getLocalIsoDate } from '../utils/date';
 import Pagination from '../components/Pagination';
+import LoadingState from '../components/LoadingState';
 
 export default function DoctorDashboardPage() {
   const [data, setData] = useState(null);
@@ -73,10 +74,7 @@ export default function DoctorDashboardPage() {
 
   if (loading) {
     return (
-      <div className="spinner-wrap">
-        <div className="spinner" />
-        <p>Loading doctor desk...</p>
-      </div>
+      <LoadingState message="Loading doctor desk..." />
     );
   }
 

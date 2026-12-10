@@ -8,6 +8,7 @@ import HospitalCard from '../components/HospitalCard';
 import SearchBar from '../components/SearchBar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import LoadingState from '../components/LoadingState';
 import Pagination from '../components/Pagination';
 
 export default function HospitalsPage() {
@@ -297,10 +298,7 @@ export default function HospitalsPage() {
           </div>
 
           {loading ? (
-            <div className="spinner-wrap">
-              <div className="spinner" />
-              <p>Loading hospital directory...</p>
-            </div>
+            <LoadingState message="Loading hospital directory..." />
           ) : error ? (
             <ErrorState message={error} onRetry={loadHospitals} />
           ) : hospitals.length === 0 ? (
