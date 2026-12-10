@@ -7,6 +7,7 @@ import {
 } from '../models/patientModel.js';
 import { findAppointmentsByPatientId } from '../models/appointmentModel.js';
 import { getPatientProfileValidationError } from '../utils/validators.js';
+import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 
 export async function getPatientProfile(req, res, next) {
   try {
@@ -16,10 +17,7 @@ export async function getPatientProfile(req, res, next) {
       patient = await findPatientByUserId(req.user.id);
     }
 
-    res.status(200).json({
-      success: true,
-      data: patient,
-    });
+    res.status(200).json({ success: true, data: patient });
   } catch (err) {
     next(err);
   }
@@ -30,14 +28,10 @@ export async function updatePatientProfile(req, res, next) {
     const validationError = getPatientProfileValidationError(req.body);
     if (validationError) throw new ApiError(400, validationError);
     const existing = await findPatientByUserId(req.user.id);
-    if (!existing) {
-      await createPatientProfile(req.user.id);
-    }
+    if (!existing) await createPatientProfile(req.user.id);
 
     const updated = await updatePatientByUserId(req.user.id, req.body);
-    if (!updated) {
-      throw new ApiError(404, 'Patient profile not found.');
-    }
+    if (!updated) throw new ApiError(404, 'Patient profile not found.');
 
     res.status(200).json({
       success: true,
@@ -59,7 +53,6 @@ export async function getPatientDashboardStats(req, res, next) {
 
     const appointments = await findAppointmentsByPatientId(patient.id);
     const todayIso = new Date().toISOString().slice(0, 10);
-
     const stats = {
       total: appointments.length,
       upcoming: appointments.filter(
@@ -69,14 +62,7 @@ export async function getPatientDashboardStats(req, res, next) {
       cancelled: appointments.filter((a) => a.status === 'cancelled').length,
     };
 
-    res.status(200).json({
-      success: true,
-      data: {
-        profile: patient,
-        stats,
-        appointments,
-      },
-    });
+    res.status(200).json({ success: true, data: { profile: patient, stats, appointments } });
   } catch (err) {
     next(err);
   }
@@ -85,11 +71,21 @@ export async function getPatientDashboardStats(req, res, next) {
 export async function listPatients(req, res, next) {
   try {
     const { search = '' } = req.query;
-    const patients = await listAllPatients({ search: String(search).trim() });
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await listAllPatients({
+      search: String(search).trim().slice(0, 120),
+      limit: pagination.limit,
+      offset: pagination.offset,
+    });
     res.status(200).json({
       success: true,
-      count: patients.length,
-      data: patients,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);
