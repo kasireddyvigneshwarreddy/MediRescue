@@ -6,6 +6,7 @@ import {
   updatePatientByUserId,
 } from '../models/patientModel.js';
 import { findAppointmentsByPatientId } from '../models/appointmentModel.js';
+import { getPatientProfileValidationError } from '../utils/validators.js';
 
 export async function getPatientProfile(req, res, next) {
   try {
@@ -26,6 +27,8 @@ export async function getPatientProfile(req, res, next) {
 
 export async function updatePatientProfile(req, res, next) {
   try {
+    const validationError = getPatientProfileValidationError(req.body);
+    if (validationError) throw new ApiError(400, validationError);
     const existing = await findPatientByUserId(req.user.id);
     if (!existing) {
       await createPatientProfile(req.user.id);

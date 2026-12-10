@@ -55,3 +55,42 @@ export function normalizeFacilities(input) {
   }
   return [];
 }
+
+const ALLOWED_GENDERS = new Set(['male', 'female', 'other', 'prefer not to say']);
+const ALLOWED_BLOOD_GROUPS = new Set(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']);
+
+export function getPatientProfileValidationError(payload = {}) {
+  const textFields = [
+    ['fullName', 120],
+    ['city', 80],
+    ['address', 500],
+    ['emergencyContactName', 120],
+    ['allergies', 2000],
+    ['medicalNotes', 4000],
+  ];
+
+  for (const [field, maxLength] of textFields) {
+    if (payload[field] != null && String(payload[field]).trim().length > maxLength) {
+      return `${field} must be ${maxLength} characters or fewer.`;
+    }
+  }
+
+  if (payload.fullName != null && String(payload.fullName).trim().length < 2) {
+    return 'Full name must contain at least 2 characters.';
+  }
+  if (payload.phone && !isValidPhone(payload.phone)) return 'Please enter a valid phone number.';
+  if (payload.emergencyContactPhone && !isValidPhone(payload.emergencyContactPhone)) {
+    return 'Please enter a valid emergency contact phone number.';
+  }
+  if (payload.dateOfBirth) {
+    if (!isValidIsoDate(payload.dateOfBirth)) return 'Date of birth must use YYYY-MM-DD format.';
+    if (payload.dateOfBirth > new Date().toISOString().slice(0, 10)) return 'Date of birth cannot be in the future.';
+  }
+  if (payload.gender && !ALLOWED_GENDERS.has(String(payload.gender).toLowerCase())) {
+    return 'Please select a valid gender option.';
+  }
+  if (payload.bloodGroup && !ALLOWED_BLOOD_GROUPS.has(String(payload.bloodGroup).toUpperCase())) {
+    return 'Please select a valid blood group.';
+  }
+  return null;
+}
