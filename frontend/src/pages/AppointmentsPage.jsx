@@ -15,6 +15,7 @@ import { getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import StatusBadge from '../components/StatusBadge';
 import { filterAppointmentsByStatus } from '../utils/appointmentHistory';
+import { sortAppointmentsByDate } from '../utils/appointmentSorting';
 
 import { getLocalIsoDate } from '../utils/date';
 
@@ -42,6 +43,7 @@ export default function AppointmentsPage() {
 
   const [myAppointments, setMyAppointments] = useState([]);
   const [historyStatus, setHistoryStatus] = useState('all');
+  const [historySort, setHistorySort] = useState('newest');
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -92,8 +94,8 @@ export default function AppointmentsPage() {
   }, [doctors, hospitalId]);
 
   const filteredMyAppointments = useMemo(
-    () => filterAppointmentsByStatus(myAppointments, historyStatus),
-    [myAppointments, historyStatus]
+    () => sortAppointmentsByDate(filterAppointmentsByStatus(myAppointments, historyStatus), historySort),
+    [myAppointments, historyStatus, historySort]
   );
 
   const selectedDoctor = useMemo(
@@ -409,6 +411,11 @@ export default function AppointmentsPage() {
                     <option value="confirmed">Confirmed</option>
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
+                  </select>
+                  <label className="form-label" htmlFor="history-sort">Sort by date</label>
+                  <select id="history-sort" className="form-control" value={historySort} onChange={(event) => setHistorySort(event.target.value)}>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
                   </select>
                 </div>
               )}
