@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../services/api';
 
@@ -15,6 +16,8 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -194,29 +197,48 @@ export default function RegisterPage() {
               <div className="grid-2" style={{ gap: '0.95rem' }}>
                 <div className="form-group">
                   <label className="form-label" htmlFor="reg-password">Password</label>
-                  <input
-                    id="reg-password"
-                    name="password"
-                    type="password"
-                    className="form-control"
-                    placeholder="Min 8 chars, letters & numbers"
-                    value={form.password}
-                    onChange={handleChange}
-                    required
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      id="reg-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      className="form-control"
+                      style={{ paddingRight: '2.7rem' }}
+                      placeholder="Min 8 chars, letters & numbers"
+                      value={form.password}
+                      onChange={handleChange}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button type="button" onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  <PasswordStrength password={form.password} />
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="reg-confirm">Confirm Password</label>
-                  <input
-                    id="reg-confirm"
-                    name="confirmPassword"
-                    type="password"
-                    className="form-control"
-                    placeholder="Re-enter password"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    required
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      id="reg-confirm"
+                      name="confirmPassword"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      className="form-control"
+                      style={{ paddingRight: '2.7rem' }}
+                      placeholder="Re-enter password"
+                      value={form.confirmPassword}
+                      onChange={handleChange}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button type="button" onClick={() => setShowConfirmPassword((value) => !value)}
+                      aria-label={showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'}
+                      style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+                      {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
