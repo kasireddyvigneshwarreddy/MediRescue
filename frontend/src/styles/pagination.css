@@ -1,0 +1,25 @@
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--color-border);
+}
+.pagination-summary,
+.pagination-current {
+  color: var(--color-text-secondary);
+  font-size: 0.86rem;
+}
+.pagination-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+@media (max-width: 520px) {
+  .pagination-bar { align-items: flex-start; flex-direction: column; }
+  .pagination-actions { width: 100%; justify-content: space-between; }
+}
