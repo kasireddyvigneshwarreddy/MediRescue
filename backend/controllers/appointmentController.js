@@ -25,6 +25,7 @@ import {
 } from '../models/appointmentModel.js';
 
 import { canTransitionAppointmentStatus } from '../utils/appointmentStatus.js';
+import { isActiveAppointmentSlotConflict } from '../utils/appointmentConflict.js';
 
 const ALLOWED_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'];
 
@@ -120,6 +121,9 @@ export async function createAppointment(req, res, next) {
       data: appointment,
     });
   } catch (err) {
+    if (isActiveAppointmentSlotConflict(err)) {
+      return next(new ApiError(409, 'This doctor and time slot was just booked. Please choose another slot.'));
+    }
     next(err);
   }
 }
