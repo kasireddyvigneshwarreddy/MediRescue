@@ -4,6 +4,7 @@ import { contactService } from '../services/patientService';
 import { getErrorMessage } from '../services/api';
 import CharacterCounter from '../components/CharacterCounter';
 import EmergencyNotice from '../components/EmergencyNotice';
+import CopyButton from '../components/CopyButton';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -102,14 +103,20 @@ export default function ContactPage() {
                     <Phone size={20} color="#1677D2" style={{ marginTop: 2 }} />
                     <div>
                       <strong>Platform Support Desk</strong>
-                      <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>+91-80-4000-0112 (Mon–Sat, 09:00–19:00 IST)</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
+                        +91-80-4000-0112 (Mon–Sat, 09:00–19:00 IST)
+                        <CopyButton value="+91-80-4000-0112" label="Copy support phone number" />
+                      </div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
                     <Mail size={20} color="#1677D2" style={{ marginTop: 2 }} />
                     <div>
                       <strong>Email</strong>
-                      <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>support@medirescue.dev</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
+                        support@medirescue.dev
+                        <CopyButton value="support@medirescue.dev" label="Copy support email address" />
+                      </div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
@@ -118,6 +125,7 @@ export default function ContactPage() {
                       <strong>Office Address</strong>
                       <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.92rem' }}>
                         MediRescue Digital Health Desk, Indiranagar, Bengaluru 560038
+                        <CopyButton value="MediRescue Digital Health Desk, Indiranagar, Bengaluru 560038" label="Copy office address" />
                       </div>
                     </div>
                   </div>
