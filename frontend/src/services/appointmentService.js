@@ -17,6 +17,10 @@ export const appointmentService = {
     const { data } = await api.get('/appointments', { params });
     return data;
   },
+  async getCalendar(id) {
+    const response = await api.get(`/appointments/${id}/calendar`, { responseType: 'blob' });
+    return response.data;
+  },
   async cancel(id, notes = '') {
     const { data } = await api.patch(`/appointments/${id}/cancel`, { notes });
     return data.data;
