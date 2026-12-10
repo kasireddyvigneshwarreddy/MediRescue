@@ -147,3 +147,51 @@ export async function deleteHospital(id) {
   const result = await query('DELETE FROM hospitals WHERE id = $1 RETURNING id, name', [id]);
   return result.rows[0] || null;
 }
+
+export async function findHospitalsPage({ search = '', city = '', facility = '', emergencyOnly = false, minBeds = 0, sortBy = 'rating', limit = 100, offset = 0 } = {}) {
+  const conditions = ['h.is_active = TRUE'];
+  const params = [];
+  if (search) {
+    params.push(`%${search}%`);
+    conditions.push(`(h.name ILIKE $${params.length} OR h.description ILIKE $${params.length} OR h.city ILIKE $${params.length})`);
+  }
+  if (city) {
+    params.push(city);
+    conditions.push(`LOWER(h.city) = LOWER($${params.length})`);
+  }
+  if (facility) {
+    params.push(facility);
+    conditions.push(`EXISTS (SELECT 1 FROM unnest(h.facilities) f WHERE LOWER(f) = LOWER($${params.length}))`);
+  }
+  if (emergencyOnly) conditions.push('h.emergency_available = TRUE');
+  if (minBeds > 0) {
+    params.push(minBeds);
+    conditions.push(`h.bed_capacity >= $${params.length}`);
+  }
+  const sortOptions = {
+    rating: 'h.rating DESC, h.name ASC',
+    name: 'h.name ASC',
+    beds: 'h.bed_capacity DESC, h.rating DESC',
+  };
+  const orderBy = sortOptions[sortBy] || sortOptions.rating;
+  const whereClause = `WHERE ${conditions.join(' AND ')}`;
+  const countResult = await query(
+    `SELECT COUNT(DISTINCT h.id)::INTEGER AS total
+     FROM hospitals h
+     LEFT JOIN doctors d ON d.hospital_id = h.id
+     ${whereClause}`,
+    params
+  );
+  const pageParams = [...params, limit, offset];
+  const result = await query(
+    `SELECT h.*, COUNT(d.id)::INTEGER AS doctor_count
+     FROM hospitals h
+     LEFT JOIN doctors d ON d.hospital_id = h.id
+     ${whereClause}
+     GROUP BY h.id
+     ORDER BY ${orderBy}
+     LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+    pageParams
+  );
+  return { rows: result.rows, total: countResult.rows[0]?.total ?? 0 };
+}

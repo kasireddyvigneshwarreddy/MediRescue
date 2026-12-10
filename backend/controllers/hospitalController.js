@@ -1,10 +1,12 @@
 import { ApiError } from '../utils/ApiError.js';
+import { parsePagination, buildPaginationMetadata } from '../utils/pagination.js';
 import { getHospitalProfileValidationError, normalizeFacilities, parsePositiveInt } from '../utils/validators.js';
 import {
   createHospital as createHospitalRecord,
   deleteHospital as deleteHospitalRecord,
   findHospitalById,
   findHospitals,
+  findHospitalsPage,
   getHospitalFilters,
   updateHospital as updateHospitalRecord,
 } from '../models/hospitalModel.js';
@@ -20,19 +22,27 @@ export async function listHospitals(req, res, next) {
     if (!['rating', 'name', 'beds'].includes(String(sortBy))) {
       throw new ApiError(400, 'sortBy must be rating, name, or beds.');
     }
-    const hospitals = await findHospitals({
-      search: String(search).trim(),
+    const pagination = parsePagination(req.query, { defaultPageSize: 100, maxPageSize: 100 });
+    const result = await findHospitalsPage({
+      search: String(search).trim().slice(0, 120),
       city: String(city).trim(),
       facility: String(facility).trim(),
       emergencyOnly: emergencyOnly === 'true',
       minBeds: parsedMinBeds,
       sortBy: String(sortBy),
+      limit: pagination.limit,
+      offset: pagination.offset,
     });
 
     res.status(200).json({
       success: true,
-      count: hospitals.length,
-      data: hospitals,
+      count: result.total,
+      data: result.rows,
+      pagination: buildPaginationMetadata({
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+        totalItems: result.total,
+      }),
     });
   } catch (err) {
     next(err);

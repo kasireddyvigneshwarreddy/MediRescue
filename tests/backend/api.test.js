@@ -51,6 +51,7 @@ function createMockPool() {
       email: String(params[1]).toLowerCase(), phone: params[3], role: params[4], is_active: true,
       created_at: new Date().toISOString() }] };
     if (normalized.includes('INSERT INTO patients')) return { rows: [{ id: 101, user_id: params[0] }] };
+    if (normalized.includes('COUNT(DISTINCT h.id)')) return { rows: [{ total: hospitals.length }] };
     if (normalized.includes('FROM hospitals h') && normalized.includes('WHERE h.id = $1')) {
       const h = hospitals.find((item) => item.id === Number(params[0]));
       return { rows: h ? [h] : [] };
