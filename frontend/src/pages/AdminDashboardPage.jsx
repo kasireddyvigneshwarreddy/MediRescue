@@ -21,6 +21,7 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { downloadCsv } from '../utils/csv';
+import Pagination from '../components/Pagination';
 
 const EMPTY_HOSPITAL = {
   name: '',
@@ -60,6 +61,8 @@ export default function AdminDashboardPage() {
   const [patients, setPatients] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [messagePage, setMessagePage] = useState(1);
+  const [messagePagination, setMessagePagination] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [apptStatusFilter, setApptStatusFilter] = useState('');
@@ -91,7 +94,7 @@ export default function AdminDashboardPage() {
         doctorService.list(),
         patientService.listAll(),
         appointmentService.listAll(),
-        adminService.listMessages(),
+        adminService.listMessages({ page: messagePage, pageSize: 20, search: searchTerm.trim(), status: messageStatusFilter }),
       ]);
       setStats(statsData.summary);
       setRecentAppointments(statsData.recentAppointments || []);
@@ -99,13 +102,18 @@ export default function AdminDashboardPage() {
       setDoctors(docData);
       setPatients(patData);
       setAppointments(apptData);
-      setMessages(msgData);
+      setMessages(msgData.data || []);
+      setMessagePagination(msgData.pagination || null);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load admin dashboard data.'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [messagePage, searchTerm, messageStatusFilter]);
+
+  useEffect(() => {
+    setMessagePage(1);
+  }, [searchTerm, messageStatusFilter]);
 
   useEffect(() => {
     loadAll();
@@ -773,6 +781,15 @@ export default function AdminDashboardPage() {
                       </tbody>
                     </table>
                   </div>
+                )}
+                {messagePagination && (
+                  <Pagination
+                    page={messagePagination.page}
+                    pageSize={messagePagination.pageSize}
+                    totalItems={messagePagination.totalItems}
+                    onPageChange={setMessagePage}
+                    disabled={loading}
+                  />
                 )}
               </div>
             </div>

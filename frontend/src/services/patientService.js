@@ -32,9 +32,9 @@ export const adminService = {
     const { data } = await api.patch(`/admin/users/${id}/status`, { isActive });
     return data.data;
   },
-  async listMessages() {
-    const { data } = await api.get('/admin/messages');
-    return data.data;
+  async listMessages(params = {}) {
+    const { data } = await api.get('/admin/messages', { params });
+    return data;
   },
   async updateMessageStatus(id, status) {
     const { data } = await api.patch(`/admin/messages/${id}/status`, { status });
