@@ -64,6 +64,18 @@ describe('EmergencyPage hospital directory search', () => {
     expect(screen.queryByRole('heading', { name: 'Green Valley Medical Centre' })).not.toBeInTheDocument();
   });
 
+  it('finds a hospital by its emergency desk phone number', async () => {
+    renderEmergencyPage();
+    await screen.findByRole('heading', { name: 'CityCare Hospital' });
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find an emergency hospital' }), {
+      target: { value: '0866-3333333' },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Green Valley Medical Centre' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'CityCare Hospital' })).not.toBeInTheDocument();
+  });
+
   it('shows a helpful empty state when no hospital matches', async () => {
     renderEmergencyPage();
     await screen.findByRole('heading', { name: 'CityCare Hospital' });
