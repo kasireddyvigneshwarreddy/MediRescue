@@ -154,13 +154,13 @@ describe('MediRescue Backend REST API', () => {
       fullName: 'Ananya Verma' }, process.env.JWT_SECRET);
     const doubleRes = await request(app).post('/api/appointments')
       .set('Authorization', `Bearer ${patientToken}`).send({
-        hospitalId: 1, doctorId: 1, appointmentDate: '2026-12-28', timeSlot: '10:00',
+        hospitalId: 1, doctorId: 1, appointmentDate: '2027-01-04', timeSlot: '10:00',
         patientName: 'Ananya Verma', patientPhone: '+91-9800000201', reason: 'Follow-up consultation',
       });
     assert.equal(doubleRes.status, 409);
     const okRes = await request(app).post('/api/appointments')
       .set('Authorization', `Bearer ${patientToken}`).send({
-        hospitalId: 1, doctorId: 1, appointmentDate: '2026-12-28', timeSlot: '10:30',
+        hospitalId: 1, doctorId: 1, appointmentDate: '2027-01-04', timeSlot: '10:30',
         patientName: 'Ananya Verma', patientPhone: '+91-9800000201', reason: 'Routine cardiac consultation',
       });
     assert.equal(okRes.status, 201);
