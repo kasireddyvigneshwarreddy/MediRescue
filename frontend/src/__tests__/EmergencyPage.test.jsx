@@ -76,6 +76,25 @@ describe('EmergencyPage hospital directory search', () => {
     expect(screen.queryByRole('heading', { name: 'CityCare Hospital' })).not.toBeInTheDocument();
   });
 
+  it('shows an error and retries when the emergency directory request fails', async () => {
+    hospitalService.list
+      .mockRejectedValueOnce(new Error('Network unavailable'))
+      .mockResolvedValueOnce(hospitals);
+
+    renderEmergencyPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The emergency hospital directory could not be loaded'
+    );
+    expect(screen.queryByText(/listings will appear once the backend database is connected/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry loading hospitals' }));
+
+    expect(await screen.findByRole('heading', { name: 'CityCare Hospital' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Green Valley Medical Centre' })).toBeInTheDocument();
+    expect(hospitalService.list).toHaveBeenCalledTimes(2);
+  });
+
   it('shows a helpful empty state when no hospital matches', async () => {
     renderEmergencyPage();
     await screen.findByRole('heading', { name: 'CityCare Hospital' });
