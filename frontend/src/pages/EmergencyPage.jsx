@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -32,15 +32,25 @@ const AMBULANCE_CHECKLIST = [
 export default function EmergencyPage() {
   const [emergencyHospitals, setEmergencyHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [hospitalSearch, setHospitalSearch] = useState('');
 
-  useEffect(() => {
+  const loadEmergencyHospitals = useCallback(() => {
+    setLoading(true);
+    setLoadError(false);
     hospitalService
       .list({ emergencyOnly: 'true' })
       .then((data) => setEmergencyHospitals(data))
-      .catch(() => setEmergencyHospitals([]))
+      .catch(() => {
+        setEmergencyHospitals([]);
+        setLoadError(true);
+      })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadEmergencyHospitals();
+  }, [loadEmergencyHospitals]);
 
   const filteredHospitals = useMemo(() => {
     const query = hospitalSearch.trim().toLocaleLowerCase();
@@ -216,6 +226,17 @@ export default function EmergencyPage() {
             <div className="spinner-wrap">
               <div className="spinner" />
               <p>Loading emergency directory...</p>
+            </div>
+          ) : loadError ? (
+            <div className="card" role="alert">
+              <div className="card-body">
+                <p style={{ marginBottom: '0.85rem' }}>
+                  The emergency hospital directory could not be loaded. Check your connection and try again.
+                </p>
+                <button type="button" className="btn btn-outline btn-sm" onClick={loadEmergencyHospitals}>
+                  Retry loading hospitals
+                </button>
+              </div>
             </div>
           ) : emergencyHospitals.length === 0 ? (
             <div className="card">
