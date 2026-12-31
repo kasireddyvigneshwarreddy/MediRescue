@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -32,6 +32,7 @@ const AMBULANCE_CHECKLIST = [
 export default function EmergencyPage() {
   const [emergencyHospitals, setEmergencyHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hospitalSearch, setHospitalSearch] = useState('');
 
   useEffect(() => {
     hospitalService
@@ -40,6 +41,17 @@ export default function EmergencyPage() {
       .catch(() => setEmergencyHospitals([]))
       .finally(() => setLoading(false));
   }, []);
+
+  const filteredHospitals = useMemo(() => {
+    const query = hospitalSearch.trim().toLocaleLowerCase();
+    if (!query) return emergencyHospitals;
+
+    return emergencyHospitals.filter((hospital) =>
+      [hospital.name, hospital.city, hospital.address]
+        .filter(Boolean)
+        .some((value) => value.toLocaleLowerCase().includes(query))
+    );
+  }, [emergencyHospitals, hospitalSearch]);
 
   return (
     <div>
@@ -180,6 +192,26 @@ export default function EmergencyPage() {
             Sample hospital records marked with 24/7 emergency facilities. Confirm hospital availability directly by phone before travel.
           </p>
 
+          {!loading && emergencyHospitals.length > 0 && (
+            <div style={{ marginBottom: '1rem', maxWidth: 520 }}>
+              <label htmlFor="emergency-hospital-search" style={{ display: 'block', fontWeight: 600, marginBottom: '0.4rem' }}>
+                Find an emergency hospital
+              </label>
+              <input
+                id="emergency-hospital-search"
+                type="search"
+                className="form-control"
+                placeholder="Search by hospital name, city, or address"
+                value={hospitalSearch}
+                onChange={(event) => setHospitalSearch(event.target.value)}
+                aria-describedby="emergency-hospital-search-count"
+              />
+              <p id="emergency-hospital-search-count" aria-live="polite" style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', marginTop: '0.4rem' }}>
+                Showing {filteredHospitals.length} of {emergencyHospitals.length} emergency hospitals
+              </p>
+            </div>
+          )}
+
           {loading ? (
             <div className="spinner-wrap">
               <div className="spinner" />
@@ -191,9 +223,15 @@ export default function EmergencyPage() {
                 Emergency-capable sample hospital listings will appear once the backend database is connected.
               </div>
             </div>
+          ) : filteredHospitals.length === 0 ? (
+            <div className="card" role="status">
+              <div className="card-body">
+                No emergency hospitals match “{hospitalSearch.trim()}”. Try another hospital name, city, or address.
+              </div>
+            </div>
           ) : (
             <div className="grid-3">
-              {emergencyHospitals.map((h) => (
+              {filteredHospitals.map((h) => (
                 <div key={h.id} className="card">
                   <div className="card-body">
                     <span className="badge badge-green" style={{ marginBottom: '0.55rem' }}>
