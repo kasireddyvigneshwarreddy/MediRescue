@@ -47,9 +47,9 @@ export default function EmergencyPage() {
     if (!query) return emergencyHospitals;
 
     return emergencyHospitals.filter((hospital) =>
-      [hospital.name, hospital.city, hospital.address]
+      [hospital.name, hospital.city, hospital.address, hospital.emergency_phone, hospital.phone]
         .filter(Boolean)
-        .some((value) => value.toLocaleLowerCase().includes(query))
+        .some((value) => String(value).toLocaleLowerCase().includes(query))
     );
   }, [emergencyHospitals, hospitalSearch]);
 
